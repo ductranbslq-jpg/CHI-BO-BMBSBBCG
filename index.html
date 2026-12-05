@@ -367,8 +367,8 @@
         </div>
 
         <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1">Toàn văn nội dung văn bản (Hiển thị đầy đủ liền mạch trên web) <span class="text-rose-500">*</span></label>
-          <textarea id="docFullContent" rows="9" required placeholder="Nhập đầy đủ toàn văn nội dung văn bản..."
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Ghi chú / Tóm tắt nội dung văn bản (Tùy chọn)</label>
+          <textarea id="docFullContent" rows="4" placeholder="Nhập ghi chú ngắn hoặc để trống để hiển thị trực tiếp bản PDF từ Google Drive..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm leading-relaxed"></textarea>
         </div>
 
@@ -1063,25 +1063,37 @@
                 </svg>
                 <span class="truncate">Nguồn PDF Google Drive: ${activeDoc.driveUrl}</span>
               </div>
-              <a href="${activeDoc.driveUrl}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:text-indigo-800 underline shrink-0">
-                Mở bản PDF trên Google Drive ↗
-              </a>
+              <div class="flex items-center gap-3 shrink-0">
+                <button type="button" onclick="togglePdfFrameHeight()" class="font-semibold text-sky-700 hover:text-sky-900 underline">
+                  Phóng to / Thu gọn khung PDF
+                </button>
+                <a href="${activeDoc.driveUrl}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:text-indigo-800 underline">
+                  Mở tab mới ↗
+                </a>
+              </div>
             </div>
 
-            <!-- Toàn văn nội dung hiển thị đầy đủ trên web, không chia trang -->
-            <div class="p-5 sm:p-8 bg-slate-50/70">
-              <div class="pdf-paper bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/80 text-slate-800 text-sm sm:text-[15px] leading-relaxed whitespace-pre-line">
-${activeDoc.fullContent}
+            <!-- Hiển thị trực tiếp bản PDF tải lên từ Google Drive ngay trên web -->
+            <div class="p-3 sm:p-5 bg-slate-100/80">
+              <div class="pdf-paper rounded-2xl overflow-hidden border border-slate-300/80 bg-white">
+                <div class="px-4 py-2.5 bg-slate-800 text-white flex items-center justify-between text-xs">
+                  <span class="font-semibold flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    Bản PDF trực tiếp từ Google Drive
+                  </span>
+                  <span class="text-slate-300">Cuộn trực tiếp để đọc toàn bộ tài liệu</span>
+                </div>
+                <iframe id="drivePdfViewerFrame" src="${previewUrl}" allow="autoplay" class="w-full h-[68vh] min-h-[540px] border-0 bg-slate-50 transition-all duration-300" title="Tài liệu PDF Google Drive"></iframe>
               </div>
 
-              <!-- Khung xem nhúng PDF Google Drive bổ trợ (nếu cần đối chiếu trực tiếp) -->
-              <div class="mt-6 rounded-2xl overflow-hidden border border-slate-200 bg-white">
-                <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-700">
-                  <span>Khung xem trực tiếp tệp PDF Google Drive</span>
-                  <span class="text-slate-500 font-normal">Hiển thị song song cùng toàn văn</span>
-                </div>
-                <iframe src="${previewUrl}" class="w-full h-72 sm:h-96 border-0" title="Tài liệu PDF Google Drive"></iframe>
-              </div>
+              ${
+                activeDoc.fullContent && activeDoc.fullContent.trim()
+                  ? `<div class="mt-4 bg-white rounded-2xl p-5 border border-slate-200/80">
+                      <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">Ghi chú / Nội dung kèm theo</p>
+                      <div class="text-slate-700 text-sm leading-relaxed whitespace-pre-line">${activeDoc.fullContent}</div>
+                    </div>`
+                  : ''
+              }
             </div>
 
             <!-- Footer xác nhận quán triệt (mở trực tiếp, không khóa bắt buộc đọc hết) -->
@@ -1158,6 +1170,18 @@ ${activeDoc.fullContent}
     function selectDocument(docId) {
       selectedDocId = docId;
       renderDocsTab(document.getElementById('mainContent'));
+    }
+
+    function togglePdfFrameHeight() {
+      const frame = document.getElementById('drivePdfViewerFrame');
+      if (!frame) return;
+      if (frame.classList.contains('h-[88vh]')) {
+        frame.classList.remove('h-[88vh]');
+        frame.classList.add('h-[68vh]');
+      } else {
+        frame.classList.remove('h-[68vh]');
+        frame.classList.add('h-[88vh]');
+      }
     }
 
     function confirmAcknowledge(docId) {
@@ -1248,11 +1272,6 @@ ${activeDoc.fullContent}
       const issuedDateInput = document.getElementById('docIssuedDate').value.trim();
       const driveUrl = document.getElementById('docDriveUrl').value.trim();
       const fullContent = document.getElementById('docFullContent').value.trim();
-
-      if (!fullContent) {
-        showToast('Vui lòng nhập nội dung văn bản.', 'warning');
-        return;
-      }
 
       const now = new Date();
       const defaultDateStr = `${String(now.getDate()).padStart(2, '0')}/${month}/${year}`;
