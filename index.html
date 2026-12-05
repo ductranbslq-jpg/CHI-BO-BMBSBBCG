@@ -14,7 +14,6 @@
       background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 45%, #eef2ff 100%);
       color: #0f172a;
     }
-    /* Tùy chỉnh thanh cuộn cho trình đọc văn bản */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -31,10 +30,6 @@
     }
     .pdf-paper {
       box-shadow: 0 12px 30px -6px rgba(37, 99, 235, 0.08), 0 6px 12px -4px rgba(15, 23, 42, 0.04);
-    }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
     }
     @keyframes barGrow {
       from { transform: scaleX(0); }
@@ -54,7 +49,7 @@
   <!-- Overlay trên Mobile khi mở Sidebar -->
   <div id="sidebarOverlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden md:hidden transition-opacity"></div>
 
-  <!-- CỘT BÊN TRÁI (SIDEBAR / DRAWER TƯƠI SÁNG, HIỆN ĐẠI) -->
+  <!-- CỘT BÊN TRÁI (SIDEBAR / DRAWER) -->
   <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-72 bg-gradient-to-b from-blue-900 via-indigo-900 to-slate-900 text-white flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shrink-0 shadow-2xl">
     <div class="flex flex-col h-full overflow-y-auto">
       <!-- Header thương hiệu -->
@@ -180,7 +175,7 @@
     </div>
   </aside>
 
-  <!-- KHU VỰC NỘI DUNG CHÍNH (MAIN WORKSPACE TƯƠI SÁNG) -->
+  <!-- KHU VỰC NỘI DUNG CHÍNH (MAIN WORKSPACE) -->
   <div class="flex-1 flex flex-col min-w-0 min-h-screen">
     <!-- Thanh Topbar -->
     <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-sky-100 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 shadow-2xs">
@@ -203,14 +198,16 @@
         </div>
       </div>
 
-      <!-- Thông tin nhanh bên phải -->
+      <!-- Thông tin Tổng số thành viên bên phải (Admin bấm vào để điều chỉnh) -->
       <div class="flex items-center gap-2 shrink-0">
-        <span class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-50 to-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold">
+        <button type="button" onclick="handleTotalMembersClick()" id="totalMembersBadgeBtn"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-50 to-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold transition shadow-2xs">
           <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
-          Quy mô: ~12 thành viên
-        </span>
+          <span id="totalMembersDisplay">Tổng số: 20</span>
+          <span id="editTotalMembersIcon" class="hidden ml-1 text-indigo-500" title="Điều chỉnh tổng số thành viên">✎</span>
+        </button>
         <button onclick="openMemberModal()" class="md:hidden px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200 truncate max-w-[135px]" id="mobileUserBtn">
           Kê khai tên
         </button>
@@ -246,7 +243,7 @@
         </div>
 
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
-          <strong>Lưu ý bảo mật:</strong> Họ và tên được ghi nhận khi xác nhận quán triệt văn bản và gửi ý kiến, nhưng <strong>hoàn toàn ẩn danh</strong> đối với lựa chọn bỏ phiếu.
+          <strong>Lưu ý bảo mật:</strong> Họ và tên được ghi nhận khi xác nhận quán triệt văn bản và gửi ý kiến, nhưng <strong>hoàn toàn ẩn danh</strong> đối với các thành viên khác khi bỏ phiếu.
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2">
@@ -380,7 +377,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: XEM DANH SÁCH ĐÃ QUÁN TRIỆT (ADMIN / CHI TIẾT) -->
+  <!-- MODAL 4: XEM DANH SÁCH ĐÃ QUÁN TRIỆT -->
   <div id="ackListModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between mb-3">
@@ -419,25 +416,51 @@
     </div>
   </div>
 
+  <!-- MODAL 6: ĐIỀU CHỈNH TỔNG SỐ THÀNH VIÊN (CHỈ DÀNH CHO QUẢN TRỊ VIÊN) -->
+  <div id="totalMembersModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold">ADMIN</span>
+          <h3 class="text-base font-bold text-slate-900">Điều chỉnh tổng số thành viên</h3>
+        </div>
+        <button onclick="closeTotalMembersModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="saveTotalMembersForm(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tổng số thành viên Chi bộ <span class="text-rose-500">*</span></label>
+          <input type="number" id="inputTotalMembers" min="1" max="500" required
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-base font-bold text-slate-900" />
+          <p class="text-xs text-slate-500 mt-1.5">Con số này dùng để tính tự động tỷ lệ % quán triệt văn bản, bỏ phiếu và hoàn thành công việc.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeTotalMembersModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Cập nhật</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. CẤU HÌNH KẾT NỐI API & TRẠNG THÁI SẠCH (BẢN TRIỂN KHAI CHÍNH THỨC)
     // =========================================================================
-    // Dán URL Web App Google Apps Script (/exec) của bạn vào đây để đồng bộ 20 thành viên:
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwk28M6lBj5GISDvFJ48ON_bd2Icg779Cwfann8Gq526h2cO3LFJI-2U3c8i3Zo3gVC/exec';
-    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v1';
-    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v1';
-    const TOTAL_MEMBERS_ESTIMATE = 20;
+    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v2';
+    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v2';
 
-    // Trạng thái khởi tạo trống (không chứa dữ liệu mẫu)
     const INITIAL_EMPTY_STATE = {
+      totalMembers: 20,
       documents: [],
       polls: [],
       tasks: [],
       announcements: []
     };
 
-    // Biến trạng thái Runtime
     let appState = loadAppState();
     let currentUser = loadCurrentUser();
     let isAdmin = false;
@@ -449,10 +472,82 @@
     let statsFilterSource = 'all';
     let statsSearchKeyword = '';
 
+    function getTotalMembers() {
+      const val = parseInt(appState.totalMembers, 10);
+      return Number.isFinite(val) && val > 0 ? val : 20;
+    }
+
+    function updateTotalMembersUI() {
+      const total = getTotalMembers();
+      const displayEl = document.getElementById('totalMembersDisplay');
+      const editIcon = document.getElementById('editTotalMembersIcon');
+      const badgeBtn = document.getElementById('totalMembersBadgeBtn');
+
+      if (displayEl) displayEl.textContent = `Tổng số: ${total}`;
+      if (editIcon && badgeBtn) {
+        if (isAdmin) {
+          editIcon.classList.remove('hidden');
+          badgeBtn.classList.add('cursor-pointer', 'hover:border-indigo-400', 'hover:shadow-sm');
+          badgeBtn.title = 'Bấm để điều chỉnh tổng số thành viên';
+        } else {
+          editIcon.classList.add('hidden');
+          badgeBtn.classList.remove('cursor-pointer', 'hover:border-indigo-400', 'hover:shadow-sm');
+          badgeBtn.title = 'Tổng số thành viên Chi bộ BMBSBBCG';
+        }
+      }
+    }
+
+    function handleTotalMembersClick() {
+      if (!isAdmin) return;
+      openTotalMembersModal();
+    }
+
+    function openTotalMembersModal() {
+      if (!isAdmin) return;
+      const modal = document.getElementById('totalMembersModal');
+      const input = document.getElementById('inputTotalMembers');
+      input.value = getTotalMembers();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function closeTotalMembersModal() {
+      const modal = document.getElementById('totalMembersModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveTotalMembersForm(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const num = parseInt(document.getElementById('inputTotalMembers').value, 10);
+      if (!Number.isFinite(num) || num < 1) {
+        showToast('Vui lòng nhập số lượng thành viên hợp lệ (>= 1).', 'warning');
+        return;
+      }
+      appState.totalMembers = num;
+      saveAppState();
+      updateTotalMembersUI();
+      pushToGoogleSheets('UPDATE_CONFIG', { totalMembers: num });
+      closeTotalMembersModal();
+      renderActiveTab();
+      showToast(`Đã cập nhật Tổng số thành viên thành ${num}!`);
+    }
+
     function loadAppState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            totalMembers: parsed.totalMembers || 20,
+            documents: parsed.documents || [],
+            polls: parsed.polls || [],
+            tasks: parsed.tasks || [],
+            announcements: parsed.announcements || []
+          };
+        }
       } catch (e) {
         console.error('Lỗi đọc dữ liệu localStorage:', e);
       }
@@ -466,15 +561,18 @@
         console.error('Lỗi lưu dữ liệu localStorage:', e);
       }
       updateAllBadges();
+      updateTotalMembersUI();
     }
 
-    // Đồng bộ dữ liệu thực tế từ Google Sheets khi mở trang
     async function syncFromGoogleSheets() {
       if (!APPS_SCRIPT_API_URL || APPS_SCRIPT_API_URL.includes('THAY_MA_CUA_BAN')) return;
       try {
         const res = await fetch(APPS_SCRIPT_API_URL);
         const json = await res.json();
         if (json.status === 'ok' && json.data) {
+          if (json.data.totalMembers) {
+            appState.totalMembers = parseInt(json.data.totalMembers, 10) || appState.totalMembers;
+          }
           appState.documents = json.data.documents || [];
           appState.polls = json.data.polls || [];
           appState.tasks = json.data.tasks || [];
@@ -490,7 +588,6 @@
       }
     }
 
-    // Gửi hành động ghi lên Google Sheets
     async function pushToGoogleSheets(action, payload) {
       if (!APPS_SCRIPT_API_URL || APPS_SCRIPT_API_URL.includes('THAY_MA_CUA_BAN')) return;
       try {
@@ -678,6 +775,7 @@
         modePill.textContent = 'Thành viên';
         modePill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 shrink-0';
       }
+      updateTotalMembersUI();
     }
 
     function clearLocalCache() {
@@ -702,7 +800,6 @@
     function updateAllBadges() {
       const userName = currentUser?.name || '';
 
-      // Văn bản chưa xác nhận
       const unreadDocs = appState.documents.filter(
         d => !d.acknowledgements.some(a => a.name.toLowerCase() === userName.toLowerCase())
       ).length;
@@ -710,7 +807,6 @@
       bDocs.textContent = unreadDocs;
       bDocs.style.display = unreadDocs > 0 ? 'inline-block' : 'none';
 
-      // Bỏ phiếu đang mở mà thành viên chưa tham gia
       const pendingPolls = appState.polls.filter(
         p => p.isOpen && !p.participants.some(n => n.toLowerCase() === userName.toLowerCase())
       ).length;
@@ -718,13 +814,11 @@
       bPolls.textContent = pendingPolls;
       bPolls.style.display = pendingPolls > 0 ? 'inline-block' : 'none';
 
-      // Tổng số ý kiến/ghi chú tổng hợp
       const totalComments = getTotalCollectedCommentsCount();
       const bStats = document.getElementById('badge-stats');
       bStats.textContent = totalComments;
       bStats.style.display = totalComments > 0 ? 'inline-block' : 'none';
 
-      // Nhắc việc chưa hoàn thành
       const pendingTasks = appState.tasks.filter(
         t => !t.completedBy.some(n => n.toLowerCase() === userName.toLowerCase())
       ).length;
@@ -732,7 +826,6 @@
       bTasks.textContent = pendingTasks;
       bTasks.style.display = pendingTasks > 0 ? 'inline-block' : 'none';
 
-      // Tổng thông báo
       const annCount = appState.announcements.length;
       const bAnn = document.getElementById('badge-announcements');
       bAnn.textContent = annCount;
@@ -744,7 +837,7 @@
       toggleMobileSidebar(false);
 
       document.querySelectorAll('.nav-item').forEach(el => {
-        el.classList.remove('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-500/20');
+        el.classList.remove('bg-gradient-to-r', 'from-sky-500', 'to-indigo-500', 'text-white', 'shadow-lg', 'shadow-sky-500/25');
         el.classList.add('text-slate-300', 'hover:bg-slate-800/80', 'hover:text-white');
       });
 
@@ -757,7 +850,7 @@
       const meta = {
         docs: {
           title: 'Quán triệt văn bản - Chi bộ BMBSBBCG',
-          subtitle: 'Hiển thị đầy đủ toàn văn tài liệu từ Google Drive và xác nhận quán triệt trực tiếp'
+          subtitle: 'Hiển thị đầy đủ bản PDF từ Google Drive và xác nhận quán triệt trực tiếp'
         },
         polls: {
           title: 'Lấy ý kiến & Bỏ phiếu',
@@ -793,7 +886,7 @@
     }
 
     // =========================================================================
-    // 4. CHỨC NĂNG 1: QUÁN TRIỆT VĂN BẢN (TOÀN VĂN LIỀN MẠCH + DRIVE PDF)
+    // 4. CHỨC NĂNG 1: QUÁN TRIỆT VĂN BẢN (PDF GOOGLE DRIVE + THÁNG/NĂM)
     // =========================================================================
     function extractGoogleDriveId(url) {
       if (!url) return null;
@@ -890,11 +983,11 @@
     }
 
     function renderDocsTab(container) {
+      const totalMembers = getTotalMembers();
       const userName = currentUser?.name || '';
       const allDocs = appState.documents;
       const filteredDocs = getFilteredDocuments();
 
-      // Lấy danh sách các năm hiện có trong dữ liệu văn bản
       const availableYears = Array.from(
         new Set(allDocs.map(d => getDocMonthYear(d).year))
       ).sort((a, b) => b.localeCompare(a));
@@ -917,11 +1010,16 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
               <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">QUẢN TRỊ VIÊN</span>
-              <span class="text-sm font-semibold text-slate-800">Kết nối thư mục Google Drive chứa văn bản PDF</span>
+              <span class="text-sm font-semibold text-slate-800">Kết nối thư mục Google Drive & Cấu hình Chi bộ</span>
             </div>
-            <button onclick="openDocFormModal(null)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-              + Thêm văn bản thủ công
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openTotalMembersModal()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+                Tổng số: ${totalMembers} (Chỉnh sửa)
+              </button>
+              <button onclick="openDocFormModal(null)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                + Thêm văn bản thủ công
+              </button>
+            </div>
           </div>
           <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
             <input type="text" id="driveFolderInput" value="${driveFolderInputVal}"
@@ -934,7 +1032,6 @@
         </div>
       ` : '';
 
-      // Nhóm văn bản theo Tháng / Năm (sắp xếp mới nhất lên trên)
       const groupedMap = new Map();
       filteredDocs.forEach(doc => {
         const { month, year } = getDocMonthYear(doc);
@@ -990,7 +1087,7 @@
                       <p class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">${doc.title}</p>
                       <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2">
                         <span>Ngày: ${doc.issuedDate || '—'}</span>
-                        <span>${doc.acknowledgements.length}/${TOTAL_MEMBERS_ESTIMATE} đã quán triệt</span>
+                        <span>${doc.acknowledgements.length}/${totalMembers} đã quán triệt</span>
                       </div>
                     </button>
                   `;
@@ -1008,19 +1105,17 @@
       let viewerHtml = '';
       if (activeDoc) {
         const previewUrl = getGoogleDrivePreviewUrl(activeDoc.driveUrl);
-        const ackPercent = Math.min(100, Math.round((activeDoc.acknowledgements.length / TOTAL_MEMBERS_ESTIMATE) * 100));
+        const ackPercent = Math.min(100, Math.round((activeDoc.acknowledgements.length / totalMembers) * 100));
         const { month, year } = getDocMonthYear(activeDoc);
 
         viewerHtml = `
           <div class="bg-white rounded-2xl border border-sky-100 shadow-sm overflow-hidden">
-            <!-- Header văn bản -->
             <div class="p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-sky-50/70 via-white to-indigo-50/50">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${activeDoc.code || 'TÀI LIỆU'}</span>
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-100 text-violet-800">Tháng ${month}/${year}</span>
                   <span class="text-xs text-slate-500">Ban hành: ${activeDoc.issuedDate || '—'}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">Toàn văn liền mạch</span>
                 </div>
                 ${
                   isAdmin
@@ -1038,12 +1133,11 @@
 
               <h3 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">${activeDoc.title}</h3>
 
-              <!-- Thanh tiến độ & nút xem danh sách xác nhận -->
               <div class="mt-4 p-3.5 rounded-xl bg-white border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex-1 space-y-1.5">
                   <div class="flex items-center justify-between text-xs">
                     <span class="font-semibold text-slate-700">Tiến độ quán triệt của Chi bộ BMBSBBCG</span>
-                    <span class="font-bold text-emerald-700">${activeDoc.acknowledgements.length}/${TOTAL_MEMBERS_ESTIMATE} thành viên (${ackPercent}%)</span>
+                    <span class="font-bold text-emerald-700">${activeDoc.acknowledgements.length}/${totalMembers} thành viên (${ackPercent}%)</span>
                   </div>
                   <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                     <div class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full transition-all duration-500" style="width: ${ackPercent}%"></div>
@@ -1055,7 +1149,6 @@
               </div>
             </div>
 
-            <!-- Liên kết Google Drive PDF -->
             <div class="px-5 sm:px-6 py-3 bg-sky-50/60 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex items-center gap-2 text-sky-900 font-medium truncate">
                 <svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1073,7 +1166,6 @@
               </div>
             </div>
 
-            <!-- Hiển thị trực tiếp bản PDF tải lên từ Google Drive ngay trên web -->
             <div class="p-3 sm:p-5 bg-slate-100/80">
               <div class="pdf-paper rounded-2xl overflow-hidden border border-slate-300/80 bg-white">
                 <div class="px-4 py-2.5 bg-slate-800 text-white flex items-center justify-between text-xs">
@@ -1096,7 +1188,6 @@
               }
             </div>
 
-            <!-- Footer xác nhận quán triệt (mở trực tiếp, không khóa bắt buộc đọc hết) -->
             <div class="p-5 sm:p-6 bg-white border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <p class="text-sm font-bold text-slate-900">Xác nhận đã quán triệt văn bản</p>
@@ -1138,7 +1229,6 @@
         ${adminToolbarHtml}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div class="lg:col-span-4 space-y-3">
-            <!-- Bộ lọc phân loại theo Tháng / Năm -->
             <div class="p-3.5 rounded-2xl bg-white border border-sky-100 shadow-2xs space-y-2.5">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-slate-800">Phân loại văn bản (${filteredDocs.length}/${allDocs.length})</h3>
@@ -1416,6 +1506,7 @@
     }
 
     function renderPollsTab(container) {
+      const totalMembers = getTotalMembers();
       const userName = currentUser?.name || '';
 
       const adminCreateHtml = isAdmin ? `
@@ -1472,7 +1563,7 @@
           const total = agree + disagree;
           const agreePct = total > 0 ? Math.round((agree / total) * 100) : 0;
           const disagreePct = total > 0 ? Math.round((disagree / total) * 100) : 0;
-          totalSummaryText = `Tổng lượt biểu quyết: ${total}/${TOTAL_MEMBERS_ESTIMATE}`;
+          totalSummaryText = `Tổng lượt biểu quyết: ${total}/${totalMembers}`;
 
           votingBodyHtml = `
             <div class="space-y-3">
@@ -1513,7 +1604,7 @@
           `;
         } else if (poll.pollType === 'multi_choice') {
           const totalSelections = poll.options.reduce((s, o) => s + (o.votes || 0), 0);
-          totalSummaryText = `Đã ghi nhận: ${poll.participants.length}/${TOTAL_MEMBERS_ESTIMATE} người tham gia (${totalSelections} lượt chọn)`;
+          totalSummaryText = `Đã ghi nhận: ${poll.participants.length}/${totalMembers} người tham gia (${totalSelections} lượt chọn)`;
 
           votingBodyHtml = `
             <div class="space-y-2.5">
@@ -1542,8 +1633,7 @@
             </div>
           `;
         } else {
-          // per_option: Đồng ý / Không đồng ý theo từng phương án
-          totalSummaryText = `Đã ghi nhận: ${poll.participants.length}/${TOTAL_MEMBERS_ESTIMATE} người tham gia`;
+          totalSummaryText = `Đã ghi nhận: ${poll.participants.length}/${totalMembers} người tham gia`;
 
           votingBodyHtml = `
             <div class="space-y-3">
@@ -1899,7 +1989,7 @@
     }
 
     // =========================================================================
-    // 6. CHỨC NĂNG MỚI: THỐNG KÊ, BIỂU ĐỒ SINH ĐỘNG & TỔNG HỢP Ý KIẾN
+    // 6. CHỨC NĂNG 3: THỐNG KÊ, BIỂU ĐỒ SINH ĐỘNG & TỔNG HỢP Ý KIẾN
     // =========================================================================
     function buildDonutSvg(agreePct, disagreePct) {
       const r = 34;
@@ -1916,7 +2006,9 @@
         </svg>
       `;
     }
+
     function renderStatsTab(container) {
+      const totalMembers = getTotalMembers();
       const totalDocs = appState.documents.length;
       const totalAck = appState.documents.reduce((s, d) => s + d.acknowledgements.length, 0);
       const totalPolls = appState.polls.length;
@@ -1925,13 +2017,13 @@
 
       const docStatsHtml = appState.documents.length ? appState.documents.map(doc => {
         const count = doc.acknowledgements.length;
-        const pct = Math.min(100, Math.round((count / TOTAL_MEMBERS_ESTIMATE) * 100));
+        const pct = Math.min(100, Math.round((count / totalMembers) * 100));
         return `
           <div class="p-4 rounded-2xl bg-gradient-to-r from-sky-50/70 to-emerald-50/50 border border-sky-100 space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <p class="text-sm font-bold text-slate-900 line-clamp-2">${doc.title}</p>
               <span class="text-xs font-bold text-emerald-700 bg-white border border-emerald-200 px-2.5 py-1 rounded-lg shrink-0 shadow-2xs">
-                ${count}/${TOTAL_MEMBERS_ESTIMATE} (${pct}%)
+                ${count}/${totalMembers} (${pct}%)
               </span>
             </div>
             <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-slate-200/70 p-0.5">
@@ -1949,7 +2041,7 @@
       ];
 
       const pollStatsHtml = appState.polls.length ? appState.polls.map(poll => {
-        const participationPct = Math.min(100, Math.round((poll.participants.length / TOTAL_MEMBERS_ESTIMATE) * 100));
+        const participationPct = Math.min(100, Math.round((poll.participants.length / totalMembers) * 100));
         let chartVisualHtml = '';
 
         if (poll.pollType === 'yes_no') {
@@ -2039,7 +2131,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${getPollTypeLabel(poll.pollType)}</span>
               <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-slate-600">${poll.participants.length}/${TOTAL_MEMBERS_ESTIMATE} (${participationPct}%)</span>
+                <span class="text-xs font-semibold text-slate-600">${poll.participants.length}/${totalMembers} (${participationPct}%)</span>
                 ${
                   isAdmin
                     ? `<button onclick="openVoterDetailModal('${poll.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
@@ -2075,7 +2167,6 @@
         : `<p class="text-sm text-slate-400 italic py-6 text-center">Không tìm thấy ý kiến nào khớp với bộ lọc hiện tại.</p>`;
 
       container.innerHTML = `
-        <!-- Thẻ tổng quan màu sắc tươi sáng -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/20">
             <p class="text-xs font-semibold text-sky-100">Văn bản quán triệt</p>
@@ -2096,16 +2187,14 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <!-- Biểu đồ tiến độ quán triệt văn bản -->
           <div class="bg-white rounded-2xl p-5 border border-sky-100 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-base font-bold text-slate-900">Biểu đồ tiến độ quán triệt văn bản</h3>
-              <span class="text-xs font-semibold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-lg">Tỷ lệ %</span>
+              <span class="text-xs font-semibold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-lg">Tổng số: ${totalMembers}</span>
             </div>
             <div class="space-y-3">${docStatsHtml}</div>
           </div>
 
-          <!-- Biểu đồ kết quả bỏ phiếu -->
           <div class="bg-white rounded-2xl p-5 border border-indigo-100 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-base font-bold text-slate-900">Biểu đồ kết quả bỏ phiếu</h3>
@@ -2115,7 +2204,6 @@
           </div>
         </div>
 
-        <!-- Tổng hợp ý kiến đóng góp -->
         <div class="bg-white rounded-2xl p-5 sm:p-6 border border-sky-100 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -2199,19 +2287,20 @@
     }
 
     function copySummaryReport() {
+      const totalMembers = getTotalMembers();
       const allComments = getAllCollectedComments();
       const lines = [
-        'BÁO CÁO TỔNG HỢP - CHI BỘ BMBSBBCG',
+        `BÁO CÁO TỔNG HỢP - CHI BỘ BMBSBBCG (Tổng số: ${totalMembers})`,
         '========================================',
         'I. QUÁN TRIỆT VĂN BẢN:'
       ];
       appState.documents.forEach((d, i) => {
-        lines.push(`${i + 1}. ${d.title} - Đã xác nhận: ${d.acknowledgements.length}/${TOTAL_MEMBERS_ESTIMATE}`);
+        lines.push(`${i + 1}. ${d.title} - Đã xác nhận: ${d.acknowledgements.length}/${totalMembers}`);
       });
 
       lines.push('', 'II. KẾT QUẢ BỎ PHIẾU:');
       appState.polls.forEach((p, i) => {
-        lines.push(`${i + 1}. ${p.title} (${getPollTypeLabel(p.pollType)}) - Tham gia: ${p.participants.length}/${TOTAL_MEMBERS_ESTIMATE}`);
+        lines.push(`${i + 1}. ${p.title} (${getPollTypeLabel(p.pollType)}) - Tham gia: ${p.participants.length}/${totalMembers}`);
         if (p.pollType === 'yes_no') {
           lines.push(`   + Đồng ý: ${p.yesNoVotes?.agree || 0} | Không đồng ý: ${p.yesNoVotes?.disagree || 0}`);
         } else if (p.pollType === 'multi_choice') {
@@ -2247,6 +2336,7 @@
     // 7. CHỨC NĂNG 4: GHI CHÚ & NHẮC VIỆC LÀM
     // =========================================================================
     function renderTasksTab(container) {
+      const totalMembers = getTotalMembers();
       const userName = currentUser?.name || '';
 
       const adminTaskFormHtml = isAdmin ? `
@@ -2325,7 +2415,7 @@
 
               <div class="flex items-center gap-2 self-end sm:self-start shrink-0">
                 <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
-                  ${task.completedBy.length}/${TOTAL_MEMBERS_ESTIMATE} đã xong
+                  ${task.completedBy.length}/${totalMembers} đã xong
                 </span>
                 ${
                   isAdmin
@@ -2339,7 +2429,6 @@
               </div>
             </div>
 
-            <!-- Khu vực ghi chú trao đổi trên từng việc -->
             <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
               ${notesHtml}
               <div class="flex gap-2 pt-1">
@@ -2541,6 +2630,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       updateUserUI();
       updateAdminUI();
+      updateTotalMembersUI();
       updateAllBadges();
       switchTab('docs');
       syncFromGoogleSheets();
