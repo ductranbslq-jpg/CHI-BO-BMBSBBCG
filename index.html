@@ -168,8 +168,8 @@
           <span id="adminToggleLabel">Đăng nhập Quản trị viên</span>
         </button>
 
-        <button onclick="clearLocalCache()" class="w-full text-center text-[11px] text-sky-200/60 hover:text-white py-1 transition">
-          Làm mới bộ nhớ đệm trình duyệt
+        <button onclick="manualRefreshAllData()" class="w-full text-center text-[11px] text-sky-200/80 hover:text-white py-1 transition">
+          🔄 Tải lại dữ liệu mới nhất
         </button>
       </div>
     </div>
@@ -178,8 +178,8 @@
   <!-- KHU VỰC NỘI DUNG CHÍNH (MAIN WORKSPACE) -->
   <div class="flex-1 flex flex-col min-w-0 min-h-screen">
     <!-- Thanh Topbar -->
-    <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-sky-100 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 shadow-2xs">
-      <div class="flex items-center gap-3 min-w-0">
+    <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-sky-100 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2.5 shadow-2xs">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <button onclick="toggleMobileSidebar(true)" class="md:hidden p-2.5 -ml-2 rounded-xl text-slate-700 hover:bg-sky-50 active:bg-sky-100" aria-label="Mở menu">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -187,8 +187,8 @@
         </button>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900 truncate">Quán triệt văn bản</h2>
-            <span id="modePill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
+            <h2 id="pageTitle" class="text-base sm:text-xl font-bold text-slate-900 truncate">Quán triệt văn bản</h2>
+            <span id="modePill" class="px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
               Thành viên
             </span>
           </div>
@@ -198,21 +198,39 @@
         </div>
       </div>
 
-      <!-- Thông tin Tổng số thành viên bên phải (Admin bấm vào để điều chỉnh) -->
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- Thông tin Tổng số thành viên & Nút cập nhật nhanh trên điện thoại -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="manualRefreshAllData()" id="refreshSyncBtn" title="Cập nhật tài liệu mới nhất"
+          class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0">
+          <svg id="refreshSyncIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Cập nhật</span>
+        </button>
+
         <button type="button" onclick="handleTotalMembersClick()" id="totalMembersBadgeBtn"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-50 to-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold transition shadow-2xs">
+          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-50 to-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold transition shadow-2xs">
           <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
           <span id="totalMembersDisplay">Tổng số: 20</span>
           <span id="editTotalMembersIcon" class="hidden ml-1 text-indigo-500" title="Điều chỉnh tổng số thành viên">✎</span>
         </button>
-        <button onclick="openMemberModal()" class="md:hidden px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200 truncate max-w-[135px]" id="mobileUserBtn">
+
+        <button onclick="openMemberModal()" class="md:hidden px-2.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200 truncate max-w-[115px]" id="mobileUserBtn">
           Kê khai tên
         </button>
       </div>
     </header>
+
+    <!-- Dải trạng thái đồng bộ trên Mobile / mọi thiết bị -->
+    <div id="syncStatusBar" class="bg-sky-50/90 border-b border-sky-100 px-4 sm:px-6 py-1.5 flex items-center justify-between text-[11px] text-slate-600">
+      <span id="syncStatusText" class="flex items-center gap-1.5 truncate">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+        Sẵn sàng đồng bộ tài liệu
+      </span>
+      <span id="mobileTotalMembersLabel" class="sm:hidden font-bold text-indigo-700 shrink-0 ml-2">Tổng số: 20</span>
+    </div>
 
     <!-- Vùng render nội dung động -->
     <main id="mainContent" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
@@ -231,7 +249,7 @@
         </div>
         <div>
           <h3 class="text-lg font-bold text-slate-900">Kê khai thông tin thành viên</h3>
-          <p class="text-xs text-slate-500">Ghi nhận tiến độ quán triệt văn bản và tham gia ý kiến</p>
+          <p class="text-xs text-slate-500">Tự động cập nhật tài liệu mới và ghi nhận tiến độ quán triệt</p>
         </div>
       </div>
 
@@ -251,7 +269,7 @@
             Đóng
           </button>
           <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20">
-            Lưu thông tin
+            Lưu & Cập nhật tài liệu
           </button>
         </div>
       </form>
@@ -449,9 +467,10 @@
     // =========================================================================
     // 1. CẤU HÌNH KẾT NỐI API & TRẠNG THÁI SẠCH (BẢN TRIỂN KHAI CHÍNH THỨC)
     // =========================================================================
-    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwk28M6lBj5GISDvFJ48ON_bd2Icg779Cwfann8Gq526h2cO3LFJI-2U3c8i3Zo3gVC/exec';
-    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v2';
-    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v2';
+    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwk28M6lBj5GISDvFJ48ON_bd2Icg779Cwfann8Gq526h2cO3LFJI-2U3c8i3Zo3gVC/exec
+';
+    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v3';
+    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v3';
 
     const INITIAL_EMPTY_STATE = {
       totalMembers: 20,
@@ -464,6 +483,7 @@
     let appState = loadAppState();
     let currentUser = loadCurrentUser();
     let isAdmin = false;
+    let isSyncingData = false;
     let driveFolderInputVal = localStorage.getItem('chibo_drive_folder_id') || '';
     let activeTab = 'docs';
     let selectedDocId = appState.documents[0]?.id || null;
@@ -480,10 +500,12 @@
     function updateTotalMembersUI() {
       const total = getTotalMembers();
       const displayEl = document.getElementById('totalMembersDisplay');
+      const mobileTotalEl = document.getElementById('mobileTotalMembersLabel');
       const editIcon = document.getElementById('editTotalMembersIcon');
       const badgeBtn = document.getElementById('totalMembersBadgeBtn');
 
       if (displayEl) displayEl.textContent = `Tổng số: ${total}`;
+      if (mobileTotalEl) mobileTotalEl.textContent = `Tổng số: ${total}`;
       if (editIcon && badgeBtn) {
         if (isAdmin) {
           editIcon.classList.remove('hidden');
@@ -494,6 +516,19 @@
           badgeBtn.classList.remove('cursor-pointer', 'hover:border-indigo-400', 'hover:shadow-sm');
           badgeBtn.title = 'Tổng số thành viên Chi bộ BMBSBBCG';
         }
+      }
+    }
+
+    function setSyncStatus(text, loading = false) {
+      const statusEl = document.getElementById('syncStatusText');
+      const iconEl = document.getElementById('refreshSyncIcon');
+      if (statusEl) {
+        const dotColor = loading ? 'bg-amber-500 animate-ping' : 'bg-emerald-500';
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span><span>${text}</span>`;
+      }
+      if (iconEl) {
+        if (loading) iconEl.classList.add('animate-spin');
+        else iconEl.classList.remove('animate-spin');
       }
     }
 
@@ -564,10 +599,29 @@
       updateTotalMembersUI();
     }
 
-    async function syncFromGoogleSheets() {
-      if (!APPS_SCRIPT_API_URL || APPS_SCRIPT_API_URL.includes('THAY_MA_CUA_BAN')) return;
+    function buildApiUrlWithCacheBust() {
+      const sep = APPS_SCRIPT_API_URL.includes('?') ? '&' : '?';
+      return `${APPS_SCRIPT_API_URL}${sep}_t=${Date.now()}`;
+    }
+
+    async function syncFromGoogleSheets(showFeedback = false) {
+      if (!APPS_SCRIPT_API_URL || APPS_SCRIPT_API_URL.includes('THAY_MA_CUA_BAN')) {
+        setSyncStatus('Chế độ dữ liệu cục bộ (chưa gắn link Google Apps Script)');
+        if (showFeedback) {
+          showToast('Chưa gắn URL Google Apps Script nên đang hiển thị dữ liệu trên thiết bị.', 'info');
+        }
+        return false;
+      }
+
+      if (isSyncingData) return false;
+      isSyncingData = true;
+      setSyncStatus('Đang cập nhật tài liệu mới nhất từ hệ thống...', true);
+
       try {
-        const res = await fetch(APPS_SCRIPT_API_URL);
+        const res = await fetch(buildApiUrlWithCacheBust(), {
+          method: 'GET',
+          cache: 'no-store'
+        });
         const json = await res.json();
         if (json.status === 'ok' && json.data) {
           if (json.data.totalMembers) {
@@ -577,15 +631,41 @@
           appState.polls = json.data.polls || [];
           appState.tasks = json.data.tasks || [];
           appState.announcements = json.data.announcements || [];
+
           if (!selectedDocId && appState.documents[0]) {
             selectedDocId = appState.documents[0].id;
+          } else if (selectedDocId && !appState.documents.some(d => d.id === selectedDocId)) {
+            selectedDocId = appState.documents[0]?.id || null;
           }
+
           saveAppState();
           renderActiveTab();
+
+          const now = new Date();
+          const timeNow = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+          setSyncStatus(`Đã đồng bộ ${appState.documents.length} tài liệu lúc ${timeNow}`, false);
+
+          if (showFeedback) {
+            showToast(`Đã cập nhật ${appState.documents.length} tài liệu mới nhất!`);
+          }
+          return true;
         }
+        setSyncStatus('Không thể đọc dữ liệu từ hệ thống', false);
+        return false;
       } catch (err) {
         console.warn('Không thể tải dữ liệu từ Google Sheets:', err);
+        setSyncStatus('Mất kết nối mạng khi cập nhật — đang hiển thị bản lưu gần nhất', false);
+        if (showFeedback) {
+          showToast('Không thể cập nhật mới, vui lòng kiểm tra kết nối mạng trên điện thoại.', 'warning');
+        }
+        return false;
+      } finally {
+        isSyncingData = false;
       }
+    }
+
+    async function manualRefreshAllData() {
+      await syncFromGoogleSheets(true);
     }
 
     async function pushToGoogleSheets(action, payload) {
@@ -701,7 +781,7 @@
       modal.classList.remove('flex');
     }
 
-    function saveMemberInfo(e) {
+    async function saveMemberInfo(e) {
       e.preventDefault();
       const name = document.getElementById('inputMemberName').value.trim();
       if (!name) return;
@@ -709,9 +789,10 @@
       const modal = document.getElementById('memberModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-      showToast(`Xin chào ${name}! Họ và tên đã được lưu.`);
+      showToast(`Xin chào ${name}! Đang cập nhật các tài liệu mới nhất...`);
       updateAllBadges();
       renderActiveTab();
+      await syncFromGoogleSheets(false);
     }
 
     // Quản trị viên
@@ -741,6 +822,7 @@
         closeAdminLoginModal();
         updateAdminUI();
         renderActiveTab();
+        syncFromGoogleSheets(false);
         showToast('Đã chuyển sang chế độ Quản trị viên Chi bộ BMBSBBCG!', 'info');
       } else {
         showToast('Mật khẩu quản trị chưa chính xác.', 'error');
@@ -776,16 +858,6 @@
         modePill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 shrink-0';
       }
       updateTotalMembersUI();
-    }
-
-    function clearLocalCache() {
-      localStorage.removeItem(STORAGE_KEY);
-      appState = JSON.parse(JSON.stringify(INITIAL_EMPTY_STATE));
-      selectedDocId = null;
-      saveAppState();
-      renderActiveTab();
-      syncFromGoogleSheets();
-      showToast('Đã làm mới bộ nhớ đệm và đồng bộ lại dữ liệu.', 'info');
     }
 
     // =========================================================================
@@ -874,6 +946,7 @@
       document.getElementById('pageSubtitle').textContent = meta[tab].subtitle;
 
       renderActiveTab();
+      syncFromGoogleSheets(false);
     }
 
     function renderActiveTab() {
@@ -918,8 +991,7 @@
       showToast('Đang quét các tệp PDF trong thư mục Google Drive...', 'info');
       await pushToGoogleSheets('SYNC_DRIVE_FOLDER', { folderId });
       setTimeout(async () => {
-        await syncFromGoogleSheets();
-        showToast('Đã đồng bộ danh sách văn bản PDF từ thư mục Google Drive!');
+        await syncFromGoogleSheets(true);
       }, 1500);
     }
 
@@ -1095,11 +1167,16 @@
               </div>
             </div>
           `).join('')
-        : `<div class="p-6 rounded-2xl bg-white border border-slate-200 text-center space-y-2">
-            <p class="text-sm text-slate-500">Không có văn bản nào trong kỳ đã chọn.</p>
-            ${(docFilterYear !== 'all' || docFilterMonth !== 'all')
-              ? `<button onclick="resetDocFilters()" class="text-xs font-semibold text-indigo-600 hover:underline">Xem tất cả văn bản</button>`
-              : ''}
+        : `<div class="p-6 rounded-2xl bg-white border border-slate-200 text-center space-y-2.5">
+            <p class="text-sm text-slate-500">Không có văn bản nào trong kỳ đã chọn hoặc đang chờ đồng bộ.</p>
+            <div class="flex items-center justify-center gap-3">
+              ${(docFilterYear !== 'all' || docFilterMonth !== 'all')
+                ? `<button onclick="resetDocFilters()" class="text-xs font-semibold text-indigo-600 hover:underline">Xem tất cả văn bản</button>`
+                : ''}
+              <button onclick="manualRefreshAllData()" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-xs font-semibold hover:bg-sky-100">
+                🔄 Tải lại tài liệu
+              </button>
+            </div>
           </div>`;
 
       let viewerHtml = '';
@@ -1209,9 +1286,12 @@
         `;
       } else {
         viewerHtml = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
-            <p class="text-sm font-semibold text-slate-700">Chưa có văn bản quán triệt nào trên hệ thống.</p>
-            <p class="text-xs text-slate-500">Quản trị viên vui lòng đăng nhập để thêm văn bản hoặc đồng bộ từ thư mục Google Drive.</p>
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+            <p class="text-sm font-semibold text-slate-700">Chưa có văn bản quán triệt nào hiển thị trên hệ thống.</p>
+            <p class="text-xs text-slate-500">Nếu vừa có văn bản mới được đưa lên, hãy bấm nút cập nhật bên dưới.</p>
+            <button onclick="manualRefreshAllData()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+              🔄 Cập nhật tài liệu ngay
+            </button>
           </div>
         `;
       }
@@ -2625,7 +2705,7 @@
     }
 
     // =========================================================================
-    // 9. KHỞI CHẠY LẦN ĐẦU KHI TẢI TRANG
+    // 9. KHỞI CHẠY LẦN ĐẦU & TỰ ĐỘNG CẬP NHẬT KHI MỞ LẠI TRÊN ĐIỆN THOẠI
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       updateUserUI();
@@ -2633,10 +2713,17 @@
       updateTotalMembersUI();
       updateAllBadges();
       switchTab('docs');
-      syncFromGoogleSheets();
+      syncFromGoogleSheets(false);
 
       if (!currentUser || !currentUser.name) {
         openMemberModal(true);
+      }
+    });
+
+    // Khi người dùng mở lại trình duyệt/tab trên điện thoại sau khi chuyển ứng dụng
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncFromGoogleSheets(false);
       }
     });
   </script>
