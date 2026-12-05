@@ -173,8 +173,8 @@
           <span id="adminToggleLabel">Đăng nhập Quản trị viên</span>
         </button>
 
-        <button onclick="resetDemoData()" class="w-full text-center text-[11px] text-sky-200/60 hover:text-white py-1 transition">
-          Khôi phục dữ liệu mẫu ban đầu
+        <button onclick="clearLocalCache()" class="w-full text-center text-[11px] text-sky-200/60 hover:text-white py-1 transition">
+          Làm mới bộ nhớ đệm trình duyệt
         </button>
       </div>
     </div>
@@ -291,14 +291,8 @@
         </div>
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-1.5">Mật khẩu quản trị</label>
-          <input type="password" id="adminPassword" required placeholder="Nhập mật khẩu..."
+          <input type="password" id="adminPassword" required placeholder="Nhập mật khẩu quản trị..."
             class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
-          <div class="mt-2 flex items-center justify-between text-xs bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 rounded-xl">
-            <span>Mật khẩu trải nghiệm demo: <strong class="font-mono">admin123</strong></span>
-            <button type="button" onclick="document.getElementById('adminPassword').value='admin123'" class="text-indigo-600 font-semibold underline hover:text-indigo-800">
-              Điền nhanh
-            </button>
-          </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2">
@@ -427,265 +421,20 @@
 
   <script>
     // =========================================================================
-    // 1. KHỞI TẠO DỮ LIỆU MẪU & TRẠNG THÁI ỨNG DỤNG (CHI BỘ BMBSBBCG)
+    // 1. CẤU HÌNH KẾT NỐI API & TRẠNG THÁI SẠCH (BẢN TRIỂN KHAI CHÍNH THỨC)
     // =========================================================================
     // Dán URL Web App Google Apps Script (/exec) của bạn vào đây để đồng bộ 20 thành viên:
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwk28M6lBj5GISDvFJ48ON_bd2Icg779Cwfann8Gq526h2cO3LFJI-2U3c8i3Zo3gVC/exec';
-    const STORAGE_KEY = 'chibo_bmbsbbcg_portal_v3';
-    const USER_KEY = 'chibo_bmbsbbcg_member_v3';
+    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v1';
+    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v1';
     const TOTAL_MEMBERS_ESTIMATE = 20;
 
-    // pollType:
-    // 'yes_no'       -> Loại 1: Đồng ý / Không đồng ý
-    // 'multi_choice' -> Loại 2: Lựa chọn nhiều phương án (checkbox)
-    // 'per_option'   -> Loại 3: Đồng ý / Không đồng ý theo từng phương án
-    // voterDetails   -> Lưu chi tiết phiếu bầu của từng thành viên (chỉ Admin xem được)
-    const DEFAULT_STATE = {
-      documents: [
-        {
-          id: 'doc-1',
-          title: 'Nghị quyết số 18-NQ/CB: Nghị quyết Chi bộ BMBSBBCG về công tác lãnh đạo thực hiện nhiệm vụ tháng 12/2026',
-          code: '18-NQ/CB',
-          month: '12',
-          year: '2026',
-          issuedDate: '02/12/2026',
-          driveUrl: 'https://drive.google.com/file/d/1BMBSBBCG_NQ18_2026/view?usp=sharing',
-          fullContent: `ĐẢNG CỘNG SẢN VIỆT NAM
-CHI BỘ BMBSBBCG
-                        *
-
-NGHỊ QUYẾT
-V/v lãnh đạo thực hiện nhiệm vụ trọng tâm tháng 12/2026 và tổng kết công tác năm
-
-I. ĐÁNH GIÁ TÌNH HÌNH THỰC HIỆN NHIỆM VỤ THỜI GIAN QUA
-1. Ưu điểm:
-- 100% đảng viên, thành viên Chi bộ BMBSBBCG giữ vững bản lĩnh chính trị, chấp hành nghiêm túc quy chế làm việc, kỷ luật phát ngôn và quy định bảo mật thông tin trên môi trường số.
-- Công tác phối hợp giữa các bộ phận chuyên môn, kỹ thuật và hành chính được duy trì nền nếp, kịp thời xử lý các văn bản và nhiệm vụ phát sinh.
-- Việc ứng dụng Google Drive, Google Sheets và cổng thông tin nội bộ giúp rút ngắn thời gian quán triệt văn bản và theo dõi tiến độ công việc.
-
-2. Hạn chế cần khắc phục:
-- Một số đầu việc tổng hợp số liệu báo cáo còn gửi sát hạn chót, cần chủ động rà soát sớm hơn từ đầu tuần.
-
-II. PHƯƠNG HƯỚNG, NHIỆM VỤ TRỌNG TÂM THÁNG 12/2026
-1. Quán triệt đầy đủ, nghiêm túc các văn bản chỉ đạo, quy chế nghiệp vụ và kế hoạch công tác của đơn vị.
-2. Hoàn thành đúng tiến độ báo cáo tổng kết năm 2026, đánh giá khách quan, trung thực kết quả thực hiện từng chỉ tiêu.
-3. Tăng cường kỷ cương, nền nếp sinh hoạt Chi bộ; phát huy tinh thần đóng góp ý kiến thẳng thắn, xây dựng trong các đợt lấy ý kiến và biểu quyết.
-4. Chủ động cập nhật ghi chú, nhắc việc và xác nhận quán triệt ngay sau khi tiếp cận văn bản trên hệ thống.
-
-III. TỔ CHỨC THỰC HIỆN
-Nghị quyết này được phổ biến, quán triệt đến toàn thể thành viên Chi bộ BMBSBBCG. Các thành viên đọc kỹ toàn văn và bấm "Xác nhận quán triệt" trên hệ thống để làm căn cứ theo dõi.
-
-                                                    T/M CHI BỘ BMBSBBCG
-                                                      BÍ THƯ CHI BỘ`,
-          acknowledgements: [
-            { name: 'Trần Minh Tuấn', time: '02/12/2026 08:20' },
-            { name: 'Lê Thị Thu Hà', time: '02/12/2026 09:45' },
-            { name: 'Phạm Hoàng Nam', time: '02/12/2026 14:10' },
-            { name: 'Đỗ Ngọc Ánh', time: '03/12/2026 10:05' }
-          ]
-        },
-        {
-          id: 'doc-2',
-          title: 'Hướng dẫn số 09-HD/CB: Quy trình lấy ý kiến, bỏ phiếu và tổng hợp ý kiến Chi bộ BMBSBBCG',
-          code: '09-HD/CB',
-          month: '12',
-          year: '2026',
-          issuedDate: '04/12/2026',
-          driveUrl: 'https://drive.google.com/file/d/1BMBSBBCG_HD09_2026/view?usp=sharing',
-          fullContent: `CHI BỘ BMBSBBCG
-                        *
-
-HƯỚNG DẪN
-Quy trình lấy ý kiến, bỏ phiếu và tổng hợp ý kiến
-
-1. Mục đích:
-Bảo đảm tính dân chủ, công khai kết quả biểu quyết tổng hợp trên hệ thống đồng thời phục vụ công tác thống kê, theo dõi của Ban Chi ủy / Quản trị viên.
-
-2. Các hình thức bỏ phiếu áp dụng tại Chi bộ BMBSBBCG:
-- Hình thức 1 (Đồng ý / Không đồng ý): Biểu quyết nhanh cho một chủ trương, đề xuất hoặc dự thảo cụ thể.
-- Hình thức 2 (Lựa chọn nhiều phương án): Thành viên được chọn một hoặc nhiều phương án phù hợp trong danh sách các phương án đưa ra.
-- Hình thức 3 (Đồng ý / Không đồng ý theo từng phương án): Với mỗi phương án được liệt kê, thành viên đánh giá riêng rẽ là Đồng ý hoặc Không đồng ý.
-
-3. Đóng góp và tổng hợp ý kiến:
-Thành viên có thể gửi ý kiến đóng góp bằng văn bản kèm theo đợt bỏ phiếu hoặc qua các mục trao đổi. Toàn bộ ý kiến và biểu đồ thống kê được tập trung tại mục "Thống kê & Biểu đồ".`,
-          acknowledgements: [
-            { name: 'Trần Minh Tuấn', time: '04/12/2026 16:15' },
-            { name: 'Nguyễn Hải Đăng', time: '04/12/2026 17:00' }
-          ]
-        },
-        {
-          id: 'doc-3',
-          title: 'Kết luận số 15-KL/CB: Sơ kết công tác chuyên môn và sinh hoạt Chi bộ tháng 11/2026',
-          code: '15-KL/CB',
-          month: '11',
-          year: '2026',
-          issuedDate: '25/11/2026',
-          driveUrl: 'https://drive.google.com/file/d/1BMBSBBCG_KL15_2026/view?usp=sharing',
-          fullContent: `CHI BỘ BMBSBBCG
-                        *
-
-KẾT LUẬN
-Sơ kết công tác chuyên môn và sinh hoạt Chi bộ tháng 11/2026
-
-1. Kết quả nổi bật trong tháng 11/2026:
-- Duy trì nghiêm nền nếp sinh hoạt Chi bộ định kỳ, tỷ lệ tham gia đạt 100%.
-- Hoàn thành đúng tiến độ các nhiệm vụ trọng tâm được giao trong tháng 11.
-
-2. Nhiệm vụ chuyển tiếp sang tháng 12/2026:
-- Tập trung hoàn thiện hồ sơ tổng kết năm 2026 và rà soát các đầu việc tồn đọng trước ngày 15/12/2026.
-
-                                                    T/M CHI BỘ BMBSBBCG`,
-          acknowledgements: [
-            { name: 'Trần Minh Tuấn', time: '26/11/2026 09:00' },
-            { name: 'Lê Thị Thu Hà', time: '26/11/2026 10:15' },
-            { name: 'Phạm Hoàng Nam', time: '27/11/2026 08:30' }
-          ]
-        }
-      ],
-      polls: [
-        {
-          id: 'poll-1',
-          pollType: 'yes_no',
-          title: 'Biểu quyết thông qua dự thảo Báo cáo tổng kết công tác năm của Chi bộ BMBSBBCG',
-          description: 'Hình thức 1: Đồng ý / Không đồng ý.',
-          isOpen: true,
-          deadline: '12/12/2026',
-          yesNoVotes: { agree: 14, disagree: 2 },
-          options: [],
-          perOptionVotes: {},
-          participants: [
-            'Trần Minh Tuấn', 'Lê Thị Thu Hà', 'Phạm Hoàng Nam', 'Đỗ Ngọc Ánh',
-            'Nguyễn Hải Đăng', 'Vũ Thị Mai', 'Hoàng Quốc Bảo', 'Bùi Thanh Tùng',
-            'Ngô Lan Phương', 'Đặng Văn Hùng', 'Lý Thu Thảo', 'Trịnh Công Sơn',
-            'Phan Minh Châu', 'Dương Tuấn Kiệt', 'Hồ Ngọc Hà', 'Mai Văn Quyết'
-          ],
-          voterDetails: [
-            { name: 'Trần Minh Tuấn', choiceSummary: 'Đồng ý', time: '04/12/2026 08:30' },
-            { name: 'Lê Thị Thu Hà', choiceSummary: 'Đồng ý', time: '04/12/2026 10:20' },
-            { name: 'Phạm Hoàng Nam', choiceSummary: 'Đồng ý', time: '04/12/2026 11:05' },
-            { name: 'Đỗ Ngọc Ánh', choiceSummary: 'Đồng ý', time: '05/12/2026 08:10' },
-            { name: 'Nguyễn Hải Đăng', choiceSummary: 'Đồng ý', time: '05/12/2026 08:15' },
-            { name: 'Vũ Thị Mai', choiceSummary: 'Không đồng ý', time: '05/12/2026 08:22' },
-            { name: 'Hoàng Quốc Bảo', choiceSummary: 'Đồng ý', time: '05/12/2026 08:30' },
-            { name: 'Bùi Thanh Tùng', choiceSummary: 'Đồng ý', time: '05/12/2026 08:35' },
-            { name: 'Ngô Lan Phương', choiceSummary: 'Đồng ý', time: '05/12/2026 08:40' },
-            { name: 'Đặng Văn Hùng', choiceSummary: 'Đồng ý', time: '05/12/2026 08:45' },
-            { name: 'Lý Thu Thảo', choiceSummary: 'Không đồng ý', time: '05/12/2026 08:50' },
-            { name: 'Trịnh Công Sơn', choiceSummary: 'Đồng ý', time: '05/12/2026 09:00' },
-            { name: 'Phan Minh Châu', choiceSummary: 'Đồng ý', time: '05/12/2026 09:05' },
-            { name: 'Dương Tuấn Kiệt', choiceSummary: 'Đồng ý', time: '05/12/2026 09:10' },
-            { name: 'Hồ Ngọc Hà', choiceSummary: 'Đồng ý', time: '05/12/2026 09:12' },
-            { name: 'Mai Văn Quyết', choiceSummary: 'Đồng ý', time: '05/12/2026 09:18' }
-          ],
-          comments: [
-            { id: 'c-1', author: 'Lê Thị Thu Hà', text: 'Dự thảo báo cáo bám sát thực tế, đề nghị bổ sung thêm số liệu nổi bật của quý IV.', time: '04/12/2026 10:20' },
-            { id: 'c-2', author: 'Đỗ Ngọc Ánh', text: 'Nhất trí thông qua dự thảo báo cáo tổng kết năm.', time: '05/12/2026 08:10' }
-          ]
-        },
-        {
-          id: 'poll-2',
-          pollType: 'multi_choice',
-          title: 'Lựa chọn các chuyên đề sinh hoạt chuyên đề Quý I/2027 (Chọn 1 hoặc nhiều phương án)',
-          description: 'Hình thức 2: Lựa chọn nhiều phương án bằng hộp kiểm.',
-          isOpen: true,
-          deadline: '18/12/2026',
-          yesNoVotes: { agree: 0, disagree: 0 },
-          options: [
-            { id: 'mc-1', text: 'Chuyển đổi số & quản lý hồ sơ trên Google Drive, Google Sheets', votes: 11 },
-            { id: 'mc-2', text: 'Nâng cao chất lượng sinh hoạt Chi bộ gắn với nhiệm vụ chuyên môn', votes: 13 },
-            { id: 'mc-3', text: 'An toàn thông tin và phòng chống giả mạo trên không gian mạng', votes: 9 }
-          ],
-          perOptionVotes: {},
-          participants: [
-            'Trần Minh Tuấn', 'Lê Thị Thu Hà', 'Phạm Hoàng Nam', 'Đỗ Ngọc Ánh',
-            'Nguyễn Hải Đăng', 'Vũ Thị Mai', 'Hoàng Quốc Bảo', 'Bùi Thanh Tùng',
-            'Ngô Lan Phương', 'Đặng Văn Hùng', 'Lý Thu Thảo', 'Trịnh Công Sơn',
-            'Phan Minh Châu', 'Dương Tuấn Kiệt'
-          ],
-          voterDetails: [
-            { name: 'Trần Minh Tuấn', choiceSummary: 'Chuyển đổi số...; Nâng cao chất lượng sinh hoạt...', time: '04/12/2026 09:10' },
-            { name: 'Lê Thị Thu Hà', choiceSummary: 'Nâng cao chất lượng sinh hoạt...; An toàn thông tin...', time: '04/12/2026 10:25' },
-            { name: 'Phạm Hoàng Nam', choiceSummary: 'Chuyển đổi số...; An toàn thông tin...', time: '04/12/2026 15:30' },
-            { name: 'Đỗ Ngọc Ánh', choiceSummary: 'Chuyển đổi số...; Nâng cao chất lượng sinh hoạt...; An toàn thông tin...', time: '05/12/2026 08:12' }
-          ],
-          comments: [
-            { id: 'c-3', author: 'Phạm Hoàng Nam', text: 'Nên ưu tiên chuyên đề chuyển đổi số và an toàn thông tin sớm trong tháng 01/2027.', time: '04/12/2026 15:30' }
-          ]
-        },
-        {
-          id: 'poll-3',
-          pollType: 'per_option',
-          title: 'Cho ý kiến Đồng ý / Không đồng ý đối với từng giải pháp cải tiến điều hành',
-          description: 'Hình thức 3: Chọn Đồng ý hoặc Không đồng ý cho từng phương án riêng biệt.',
-          isOpen: true,
-          deadline: '20/12/2026',
-          yesNoVotes: { agree: 0, disagree: 0 },
-          options: [
-            { id: 'po-1', text: 'Phương án A: Gửi trước tài liệu họp trước ít nhất 24 giờ trên cổng nội bộ', votes: 0 },
-            { id: 'po-2', text: 'Phương án B: Chốt danh sách nhắc việc hằng tuần vào sáng thứ Hai', votes: 0 },
-            { id: 'po-3', text: 'Phương án C: Tổng hợp ý kiến đóng góp thành báo cáo định kỳ cuối tháng', votes: 0 }
-          ],
-          perOptionVotes: {
-            'po-1': { agree: 12, disagree: 1 },
-            'po-2': { agree: 11, disagree: 2 },
-            'po-3': { agree: 13, disagree: 0 }
-          },
-          participants: [
-            'Trần Minh Tuấn', 'Lê Thị Thu Hà', 'Phạm Hoàng Nam', 'Đỗ Ngọc Ánh',
-            'Nguyễn Hải Đăng', 'Vũ Thị Mai', 'Hoàng Quốc Bảo', 'Bùi Thanh Tùng',
-            'Ngô Lan Phương', 'Đặng Văn Hùng', 'Lý Thu Thảo', 'Trịnh Công Sơn',
-            'Phan Minh Châu'
-          ],
-          voterDetails: [
-            { name: 'Trần Minh Tuấn', choiceSummary: 'PA A: Đồng ý | PA B: Đồng ý | PA C: Đồng ý', time: '04/12/2026 14:00' },
-            { name: 'Nguyễn Hải Đăng', choiceSummary: 'PA A: Đồng ý | PA B: Không đồng ý | PA C: Đồng ý', time: '05/12/2026 07:55' },
-            { name: 'Vũ Thị Mai', choiceSummary: 'PA A: Đồng ý | PA B: Đồng ý | PA C: Đồng ý', time: '05/12/2026 08:30' }
-          ],
-          comments: [
-            { id: 'c-4', author: 'Nguyễn Hải Đăng', text: 'Phương án A và C rất thiết thực giúp chuẩn bị kỹ trước khi họp.', time: '05/12/2026 07:55' }
-          ]
-        }
-      ],
-      tasks: [
-        {
-          id: 'task-1',
-          title: 'Rà soát và hoàn thiện số liệu báo cáo tổng kết năm của Chi bộ BMBSBBCG',
-          detail: 'Kiểm tra kỹ các số liệu hoạt động, đối chiếu biểu mẫu trên Google Drive và gửi về bộ phận tổng hợp trước hạn.',
-          deadline: '10/12/2026',
-          priority: 'high',
-          completedBy: ['Trần Minh Tuấn', 'Lê Thị Thu Hà'],
-          notes: [
-            { author: 'Lê Thị Thu Hà', text: 'Đã cập nhật biểu mẫu rà soát số liệu mới nhất.', time: '04/12/2026 15:00' }
-          ]
-        },
-        {
-          id: 'task-2',
-          title: 'Xác nhận quán triệt Nghị quyết số 18-NQ/CB tháng 12/2026',
-          detail: 'Đọc toàn văn Nghị quyết số 18-NQ/CB và bấm nút xác nhận quán triệt trên hệ thống.',
-          deadline: '07/12/2026',
-          priority: 'high',
-          completedBy: ['Trần Minh Tuấn', 'Lê Thị Thu Hà', 'Phạm Hoàng Nam', 'Đỗ Ngọc Ánh'],
-          notes: []
-        }
-      ],
-      announcements: [
-        {
-          id: 'ann-1',
-          title: 'Thông báo vận hành hệ thống Chi bộ BMBSBBCG',
-          content: 'Hệ thống Chi bộ BMBSBBCG đã nâng cấp giao diện tươi sáng, bổ sung biểu đồ thống kê sinh động và tính năng quản trị viên xem chi tiết kết quả bỏ phiếu của từng thành viên.',
-          pinned: true,
-          date: '05/12/2026 08:00',
-          author: 'Chi bộ BMBSBBCG'
-        },
-        {
-          id: 'ann-2',
-          title: 'Nhắc lịch sinh hoạt và tham gia bỏ phiếu các nội dung đang mở',
-          content: 'Đề nghị các thành viên Chi bộ BMBSBBCG tham gia đầy đủ các đợt bỏ phiếu và gửi ý kiến đóng góp trước thời hạn quy định.',
-          pinned: false,
-          date: '04/12/2026 11:30',
-          author: 'Ban Chi ủy'
-        }
-      ]
+    // Trạng thái khởi tạo trống (không chứa dữ liệu mẫu)
+    const INITIAL_EMPTY_STATE = {
+      documents: [],
+      polls: [],
+      tasks: [],
+      announcements: []
     };
 
     // Biến trạng thái Runtime
@@ -707,7 +456,7 @@ Sơ kết công tác chuyên môn và sinh hoạt Chi bộ tháng 11/2026
       } catch (e) {
         console.error('Lỗi đọc dữ liệu localStorage:', e);
       }
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      return JSON.parse(JSON.stringify(INITIAL_EMPTY_STATE));
     }
 
     function saveAppState() {
@@ -719,23 +468,25 @@ Sơ kết công tác chuyên môn và sinh hoạt Chi bộ tháng 11/2026
       updateAllBadges();
     }
 
-    // Đồng bộ dữ liệu từ Google Sheets khi mở trang (nếu đã cấu hình APPS_SCRIPT_API_URL)
+    // Đồng bộ dữ liệu thực tế từ Google Sheets khi mở trang
     async function syncFromGoogleSheets() {
       if (!APPS_SCRIPT_API_URL || APPS_SCRIPT_API_URL.includes('THAY_MA_CUA_BAN')) return;
       try {
         const res = await fetch(APPS_SCRIPT_API_URL);
         const json = await res.json();
         if (json.status === 'ok' && json.data) {
-          if (json.data.documents?.length) appState.documents = json.data.documents;
-          if (json.data.polls?.length) appState.polls = json.data.polls;
-          if (json.data.tasks?.length) appState.tasks = json.data.tasks;
-          if (json.data.announcements?.length) appState.announcements = json.data.announcements;
-          if (!selectedDocId && appState.documents[0]) selectedDocId = appState.documents[0].id;
+          appState.documents = json.data.documents || [];
+          appState.polls = json.data.polls || [];
+          appState.tasks = json.data.tasks || [];
+          appState.announcements = json.data.announcements || [];
+          if (!selectedDocId && appState.documents[0]) {
+            selectedDocId = appState.documents[0].id;
+          }
           saveAppState();
           renderActiveTab();
         }
       } catch (err) {
-        console.warn('Đang dùng dữ liệu bộ nhớ đệm cục bộ:', err);
+        console.warn('Không thể tải dữ liệu từ Google Sheets:', err);
       }
     }
 
@@ -895,7 +646,7 @@ Sơ kết công tác chuyên môn và sinh hoạt Chi bộ tháng 11/2026
         renderActiveTab();
         showToast('Đã chuyển sang chế độ Quản trị viên Chi bộ BMBSBBCG!', 'info');
       } else {
-        showToast('Mật khẩu quản trị chưa chính xác (Gợi ý: admin123).', 'error');
+        showToast('Mật khẩu quản trị chưa chính xác.', 'error');
       }
     }
 
@@ -929,12 +680,14 @@ Sơ kết công tác chuyên môn và sinh hoạt Chi bộ tháng 11/2026
       }
     }
 
-    function resetDemoData() {
-      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      selectedDocId = appState.documents[0]?.id || null;
+    function clearLocalCache() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = JSON.parse(JSON.stringify(INITIAL_EMPTY_STATE));
+      selectedDocId = null;
       saveAppState();
       renderActiveTab();
-      showToast('Đã khôi phục dữ liệu mẫu của Chi bộ BMBSBBCG.', 'info');
+      syncFromGoogleSheets();
+      showToast('Đã làm mới bộ nhớ đệm và đồng bộ lại dữ liệu.', 'info');
     }
 
     // =========================================================================
@@ -1353,8 +1106,9 @@ ${activeDoc.fullContent}
         `;
       } else {
         viewerHtml = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">
-            Không có văn bản nào được chọn để hiển thị.
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-700">Chưa có văn bản quán triệt nào trên hệ thống.</p>
+            <p class="text-xs text-slate-500">Quản trị viên vui lòng đăng nhập để thêm văn bản hoặc đồng bộ từ thư mục Google Drive.</p>
           </div>
         `;
       }
@@ -1688,7 +1442,7 @@ ${activeDoc.fullContent}
         </div>
       ` : '';
 
-      const pollsHtml = appState.polls.map(poll => {
+      const pollsHtml = appState.polls.length ? appState.polls.map(poll => {
         const hasVoted = poll.participants.some(n => n.toLowerCase() === userName.toLowerCase());
         let votingBodyHtml = '';
         let totalSummaryText = '';
@@ -1909,7 +1663,12 @@ ${activeDoc.fullContent}
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') : `
+        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+          <p class="text-sm font-semibold text-slate-700">Hiện chưa có cuộc lấy ý kiến hoặc bỏ phiếu nào.</p>
+          <p class="text-xs text-slate-500">Khi Quản trị viên mở đợt bỏ phiếu mới, nội dung sẽ hiển thị tại đây.</p>
+        </div>
+      `;
 
       container.innerHTML = adminCreateHtml + pollsHtml;
     }
@@ -2145,7 +1904,7 @@ ${activeDoc.fullContent}
       const allComments = getAllCollectedComments();
       const filteredComments = filterCommentsList(allComments);
 
-      const docStatsHtml = appState.documents.map(doc => {
+      const docStatsHtml = appState.documents.length ? appState.documents.map(doc => {
         const count = doc.acknowledgements.length;
         const pct = Math.min(100, Math.round((count / TOTAL_MEMBERS_ESTIMATE) * 100));
         return `
@@ -2161,7 +1920,7 @@ ${activeDoc.fullContent}
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') : `<p class="text-xs text-slate-400 italic py-4 text-center">Chưa có dữ liệu văn bản quán triệt.</p>`;
 
       const chartPalette = [
         'from-sky-500 to-blue-600',
@@ -2170,7 +1929,7 @@ ${activeDoc.fullContent}
         'from-amber-400 to-orange-500'
       ];
 
-      const pollStatsHtml = appState.polls.map(poll => {
+      const pollStatsHtml = appState.polls.length ? appState.polls.map(poll => {
         const participationPct = Math.min(100, Math.round((poll.participants.length / TOTAL_MEMBERS_ESTIMATE) * 100));
         let chartVisualHtml = '';
 
@@ -2275,7 +2034,7 @@ ${activeDoc.fullContent}
             ${chartVisualHtml}
           </div>
         `;
-      }).join('');
+      }).join('') : `<p class="text-xs text-slate-400 italic py-4 text-center">Chưa có dữ liệu bỏ phiếu để thống kê.</p>`;
 
       const sourceOptionsHtml = [
         `<option value="all" ${statsFilterSource === 'all' ? 'selected' : ''}>Tất cả nguồn ý kiến (${allComments.length})</option>`,
@@ -2503,7 +2262,7 @@ ${activeDoc.fullContent}
         </div>
       ` : '';
 
-      const tasksHtml = appState.tasks.map(task => {
+      const tasksHtml = appState.tasks.length ? appState.tasks.map(task => {
         const isDoneByMe = task.completedBy.some(n => n.toLowerCase() === userName.toLowerCase());
         const isHigh = task.priority === 'high';
 
@@ -2574,7 +2333,12 @@ ${activeDoc.fullContent}
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') : `
+        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+          <p class="text-sm font-semibold text-slate-700">Chưa có đầu việc nhắc nhở nào.</p>
+          <p class="text-xs text-slate-500">Các đầu việc và nhắc nhở mới sẽ hiển thị tại đây.</p>
+        </div>
+      `;
 
       container.innerHTML = adminTaskFormHtml + `<div class="space-y-4">${tasksHtml}</div>`;
     }
@@ -2689,7 +2453,7 @@ ${activeDoc.fullContent}
 
       const sorted = [...appState.announcements].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
-      const annHtml = sorted.map(ann => `
+      const annHtml = sorted.length ? sorted.map(ann => `
         <article class="bg-white rounded-2xl p-5 sm:p-6 border ${ann.pinned ? 'border-amber-300 ring-1 ring-amber-200 bg-amber-50/15' : 'border-slate-200'} shadow-xs">
           <div class="flex items-start justify-between gap-3 mb-2">
             <div class="flex flex-wrap items-center gap-2">
@@ -2709,7 +2473,12 @@ ${activeDoc.fullContent}
           <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-2">${ann.title}</h3>
           <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${ann.content}</p>
         </article>
-      `).join('');
+      `).join('') : `
+        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+          <p class="text-sm font-semibold text-slate-700">Chưa có thông báo nội bộ nào.</p>
+          <p class="text-xs text-slate-500">Các thông báo mới từ Quản trị viên sẽ được đăng tải tại mục này.</p>
+        </div>
+      `;
 
       container.innerHTML = adminAnnFormHtml + `<div class="space-y-4">${annHtml}</div>`;
     }
