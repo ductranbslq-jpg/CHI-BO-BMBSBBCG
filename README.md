@@ -1,0 +1,1 @@
+APP CHI BO BMBSBBCG có chức năng quán triệt văn bản, lấy ý kiến, bỏ phiếu, tạo thông báo, nhắc việc nhằm phát huy tinh thần dân chủ trong Chi bộ. Đề nghị các đ/c đảng viên nghiên cứu, nắm chắc và thực hiện hiệu quả
