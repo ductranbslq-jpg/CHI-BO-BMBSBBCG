@@ -232,6 +232,33 @@
       <span id="mobileTotalMembersLabel" class="sm:hidden font-bold text-indigo-700 shrink-0 ml-2">Tổng số: 20</span>
     </div>
 
+    <!-- Khung hướng dẫn & chẩn đoán khi gặp lỗi kết nối / quyền truy cập Apps Script -->
+    <div id="apiDiagnosticBanner" class="hidden mx-4 sm:mx-6 mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-slate-800 shadow-xs space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[11px] font-bold">KIỂM TRA KẾT NỐI</span>
+          <p id="apiDiagnosticReason" class="text-xs sm:text-sm font-bold text-amber-950">
+            Không tải được script từ Google Apps Script do quyền truy cập chưa đặt ở "Bất kỳ ai (Anyone)" hoặc bản Deploy chưa mới.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="directExecTestLink" href="#" target="_blank" rel="noopener noreferrer"
+            class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold transition">
+            Mở link /exec kiểm tra ↗
+          </a>
+          <button type="button" onclick="manualRefreshAllData()"
+            class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">
+            Thử kết nối lại
+          </button>
+        </div>
+      </div>
+      <ol class="list-decimal list-inside text-xs text-slate-700 space-y-1 bg-white/80 p-3 rounded-xl border border-amber-200/80">
+        <li>Mở dự án <strong>Google Apps Script</strong> → bấm <strong>Triển khai (Deploy) → Quản lý các lần triển khai (Manage deployments)</strong>.</li>
+        <li>Bấm biểu tượng <strong>Chỉnh sửa (✎)</strong> → chọn <strong>Phiên bản mới (New version)</strong>, mục <strong>Người có quyền truy cập (Who has access)</strong> chọn <strong>Bất kỳ ai (Anyone)</strong> → bấm <strong>Triển khai (Deploy)</strong>.</li>
+        <li>Nếu vẫn báo lỗi, hãy mở link <code>/exec</code> trực tiếp ở tab mới: nếu hiện trang yêu cầu đăng nhập tài khoản Google nghĩa là quyền truy cập đang bị chặn.</li>
+      </ol>
+    </div>
+
     <!-- Vùng render nội dung động -->
     <main id="mainContent" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
       <!-- Nội dung sẽ được render bằng JavaScript -->
@@ -291,7 +318,7 @@
             <p class="text-xs text-slate-500">Quản lý văn bản, bỏ phiếu, nhắc việc & thông báo</p>
           </div>
         </div>
-        <button onclick="closeAdminLoginModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+        <button onclick="closeAdminLoginModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Đóng cửa sổ">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -305,16 +332,29 @@
             class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-slate-50" />
         </div>
         <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Mật khẩu quản trị</label>
-          <input type="password" id="adminPassword" required placeholder="Nhập mật khẩu quản trị..."
-            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+          <label for="adminPassword" class="block text-sm font-semibold text-slate-700 mb-1.5">Mật khẩu quản trị</label>
+          <div class="relative flex items-center">
+            <input type="password" id="adminPassword" required placeholder="Nhập mật khẩu quản trị..."
+              class="w-full pl-4 pr-12 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+            <button type="button" id="toggleAdminPasswordBtn" onclick="toggleAdminPasswordVisibility()"
+              title="Hiện / Ẩn mật khẩu" aria-label="Hiện hoặc ẩn mật khẩu"
+              class="absolute right-2.5 p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition">
+              <svg id="eyeOpenIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eyeClosedIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">
             Hủy
           </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-indigo-600 text-white transition">
+          <button type="submit" id="adminSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-indigo-600 text-white transition">
             Vào trang Quản trị
           </button>
         </div>
@@ -467,10 +507,10 @@
     // =========================================================================
     // 1. CẤU HÌNH KẾT NỐI API & THƯ MỤC GOOGLE DRIVE ĐÃ GẮN SẴN
     // =========================================================================
-    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwk28M6lBj5GISDvFJ48ON_bd2Icg779Cwfann8Gq526h2cO3LFJI-2U3c8i3Zo3gVC/exec';
+    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbzBbTieRC5AJ74aQ-KFraMT31Q2WG8T1qEYOMxbl1qFO1iBVjXswrdCtMlouvU-PrRs/exec';
     const DEFAULT_FOLDER_ID = '1ATJW2wpAndCgIqi6u1GtGxyUH7svkoz9';
-    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v5';
-    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v5';
+    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v8';
+    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v8';
     const AUTO_SYNC_INTERVAL_MS = 25000;
 
     const INITIAL_EMPTY_STATE = {
@@ -496,6 +536,23 @@
 
     function isApiConfigured() {
       return Boolean(APPS_SCRIPT_API_URL) && !APPS_SCRIPT_API_URL.includes('THAY_MA_CUA_BAN');
+    }
+
+    function updateDiagnosticBanner(show, reasonText = '') {
+      const banner = document.getElementById('apiDiagnosticBanner');
+      const reasonEl = document.getElementById('apiDiagnosticReason');
+      const linkEl = document.getElementById('directExecTestLink');
+      if (!banner) return;
+
+      if (show) {
+        banner.classList.remove('hidden');
+        if (reasonText && reasonEl) reasonEl.textContent = reasonText;
+        if (linkEl && isApiConfigured()) {
+          linkEl.href = buildApiUrlWithCacheBust('healthCheck=1');
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
     }
 
     function getTotalMembers() {
@@ -613,9 +670,9 @@
       return `${APPS_SCRIPT_API_URL}${sep}${extraParams ? extraParams + '&' : ''}_t=${Date.now()}`;
     }
 
-    // Giao thức JSONP dự phòng khi trình duyệt trên GitHub Pages bị chặn CORS redirect của Google Apps Script
-    function fetchJsonpFallback(url) {
-      return new Promise((resolve) => {
+    // Giao thức JSONP khi trình duyệt chặn CORS redirect của Google Apps Script
+    function fetchJsonp(url) {
+      return new Promise((resolve, reject) => {
         const cbName = '__cb_chibo_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         const script = document.createElement('script');
         let settled = false;
@@ -624,8 +681,8 @@
           if (settled) return;
           settled = true;
           cleanup();
-          resolve({ status: 'offline', message: 'JSONP timeout' });
-        }, 7000);
+          reject(new Error('Hết thời gian chờ phản hồi từ Google Apps Script. Hãy kiểm tra quyền truy cập "Bất kỳ ai (Anyone)" và phiên bản triển khai mới nhất.'));
+        }, 12000);
 
         function cleanup() {
           clearTimeout(timeoutId);
@@ -641,14 +698,18 @@
           if (settled) return;
           settled = true;
           cleanup();
-          resolve(data || { status: 'offline' });
+          if (data && typeof data === 'object') {
+            resolve(data);
+          } else {
+            reject(new Error('Dữ liệu JSONP trả về không hợp lệ.'));
+          }
         };
 
         script.onerror = function () {
           if (settled) return;
           settled = true;
           cleanup();
-          resolve({ status: 'offline', message: 'JSONP script load error' });
+          reject(new Error('Không tải được script từ Google Apps Script. Hãy kiểm tra quyền truy cập "Bất kỳ ai (Anyone)".'));
         };
 
         const sep = url.includes('?') ? '&' : '?';
@@ -660,27 +721,40 @@
     async function requestAppsScriptGet(paramsString = '') {
       const url = buildApiUrlWithCacheBust(paramsString);
       try {
-        // Không truyền headers tùy chỉnh hoặc cache: 'no-store' để tránh CORS preflight bị Google Apps Script chặn
         const res = await fetch(url, {
           method: 'GET',
           redirect: 'follow'
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return await res.json();
+        if (!res.ok) {
+          throw new Error('Máy chủ Apps Script trả về mã HTTP ' + res.status);
+        }
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch (_parseErr) {
+          const match = text.match(/^[a-zA-Z0-9_$.]+\(([\s\S]*)\);?\s*$/);
+          if (match && match[1]) {
+            return JSON.parse(match[1]);
+          }
+          if (/<!doctype html>|<html/i.test(text) && /accounts\.google\.com|Sign in/i.test(text)) {
+            throw new Error('Google Apps Script đang yêu cầu đăng nhập tài khoản. Hãy đặt quyền truy cập thành "Bất kỳ ai (Anyone)".');
+          }
+          throw new Error('Nội dung phản hồi từ Apps Script không phải JSON hợp lệ.');
+        }
       } catch (_fetchErr) {
-        return await fetchJsonpFallback(url);
+        return await fetchJsonp(url);
       }
     }
 
     async function syncFromGoogleSheets(showFeedback = false, options = {}) {
       if (!isApiConfigured()) {
-        setSyncStatus('Chưa cấu hình URL Google Apps Script (chế độ cục bộ)', 'error');
+        setSyncStatus('Chưa cấu hình URL Google Apps Script', 'error');
         return false;
       }
 
       if (isSyncingData) return false;
       isSyncingData = true;
-      setSyncStatus('Đang kết nối & đồng bộ văn bản từ Google Drive...', 'loading');
+      setSyncStatus('Đang kết nối & đồng bộ trực tiếp với Google Apps Script...', 'loading');
 
       try {
         const forceDriveScan = Boolean(options.forceDriveScan);
@@ -692,6 +766,8 @@
         const json = await requestAppsScriptGet(params.join('&'));
 
         if (json && json.status === 'ok' && json.data) {
+          updateDiagnosticBanner(false);
+
           if (json.data.totalMembers) {
             appState.totalMembers = parseInt(json.data.totalMembers, 10) || appState.totalMembers;
           }
@@ -722,35 +798,30 @@
             if (showFeedback) showToast(json.driveSyncInfo.error, 'error');
           } else {
             const folderLabel = json.driveSyncInfo?.folderName ? ` • Thư mục: ${json.driveSyncInfo.folderName}` : '';
-            setSyncStatus(`Đã đồng bộ ${appState.documents.length} văn bản lúc ${timeNow}${folderLabel}`, 'ok');
+            setSyncStatus(`Đã kết nối Apps Script • ${appState.documents.length} văn bản (${timeNow})${folderLabel}`, 'ok');
             if (showFeedback) {
               const addedText = typeof json.driveSyncInfo?.synced === 'number'
                 ? ` (thêm mới ${json.driveSyncInfo.synced} tệp từ Drive)`
                 : '';
-              showToast(`Đã cập nhật ${appState.documents.length} văn bản${addedText}!`);
+              showToast(`Đã đồng bộ trực tiếp ${appState.documents.length} văn bản từ Apps Script${addedText}!`);
             }
           }
           return true;
         }
 
-        if (json && json.status === 'offline') {
-          setSyncStatus('Đang dùng dữ liệu lưu trên máy (chưa kết nối được Apps Script)', 'ok');
-          if (showFeedback) {
-            showToast('Đang hiển thị dữ liệu lưu trên máy. Hãy kiểm tra quyền "Bất kỳ ai (Anyone)" của Web App Apps Script nếu muốn đồng bộ đám mây.', 'info');
-          }
-          return false;
-        }
-
         const errDetail = json?.message ? ` (${json.message})` : '';
-        setSyncStatus(`Phản hồi từ Apps Script chưa hợp lệ${errDetail}`, 'error');
+        setSyncStatus(`Apps Script phản hồi lỗi${errDetail}`, 'error');
+        updateDiagnosticBanner(true, `Apps Script phản hồi lỗi${errDetail}. Hãy kiểm tra quyền truy cập "Bất kỳ ai (Anyone)".`);
         if (showFeedback) {
-          showToast('Apps Script chưa trả về dữ liệu chuẩn. Hãy kiểm tra lại bản Triển khai (Deploy) của Code.gs.', 'warning');
+          showToast(`Không đồng bộ được từ Apps Script${errDetail}. Hãy kiểm tra lại bản Deploy /exec.`, 'error');
         }
         return false;
-      } catch (_err) {
-        setSyncStatus('Đang dùng dữ liệu lưu trên máy', 'ok');
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'Lỗi kết nối Apps Script';
+        setSyncStatus(`Lỗi kết nối Apps Script: ${msg}`, 'error');
+        updateDiagnosticBanner(true, `Lỗi kết nối Apps Script: ${msg}`);
         if (showFeedback) {
-          showToast('Không thể kết nối máy chủ đồng bộ lúc này, đang dùng dữ liệu trên máy.', 'warning');
+          showToast(`Không kết nối được Apps Script: ${msg}`, 'error');
         }
         return false;
       } finally {
@@ -774,6 +845,7 @@
         return true;
       } catch (err) {
         console.error('Lỗi đồng bộ Google Sheets:', err);
+        setSyncStatus('Lỗi gửi dữ liệu lên Google Apps Script', 'error');
         return false;
       }
     }
@@ -891,19 +963,54 @@
       await syncFromGoogleSheets(false, { forceDriveScan: true, folderId: driveFolderInputVal || DEFAULT_FOLDER_ID });
     }
 
-    // Quản trị viên
+    // =========================================================================
+    // 2. QUẢN TRỊ VIÊN & TÍNH NĂNG ẨN / HIỆN MẬT KHẨU ADMIN
+    // =========================================================================
+    function resetAdminPasswordInputState() {
+      const passInput = document.getElementById('adminPassword');
+      const eyeOpen = document.getElementById('eyeOpenIcon');
+      const eyeClosed = document.getElementById('eyeClosedIcon');
+      if (passInput) {
+        passInput.type = 'password';
+        passInput.value = '';
+      }
+      if (eyeOpen) eyeOpen.classList.remove('hidden');
+      if (eyeClosed) eyeClosed.classList.add('hidden');
+    }
+
+    function toggleAdminPasswordVisibility() {
+      const passInput = document.getElementById('adminPassword');
+      const eyeOpen = document.getElementById('eyeOpenIcon');
+      const eyeClosed = document.getElementById('eyeClosedIcon');
+      if (!passInput) return;
+
+      const isCurrentlyHidden = passInput.type === 'password';
+      if (isCurrentlyHidden) {
+        passInput.type = 'text';
+        if (eyeOpen) eyeOpen.classList.add('hidden');
+        if (eyeClosed) eyeClosed.classList.remove('hidden');
+      } else {
+        passInput.type = 'password';
+        if (eyeOpen) eyeOpen.classList.remove('hidden');
+        if (eyeClosed) eyeClosed.classList.add('hidden');
+      }
+      passInput.focus();
+    }
+
     function handleAdminSwitch() {
       if (isAdmin) {
         logoutAdmin();
       } else {
+        resetAdminPasswordInputState();
         const modal = document.getElementById('adminLoginModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-        setTimeout(() => document.getElementById('adminPassword').focus(), 100);
+        setTimeout(() => document.getElementById('adminPassword')?.focus(), 100);
       }
     }
 
     function closeAdminLoginModal() {
+      resetAdminPasswordInputState();
       const modal = document.getElementById('adminLoginModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -911,23 +1018,46 @@
 
     async function submitAdminLogin(e) {
       e.preventDefault();
-      const pass = document.getElementById('adminPassword').value.trim();
-      let authorized = pass === 'ductran';
+      const passInput = document.getElementById('adminPassword');
+      const submitBtn = document.getElementById('adminSubmitBtn');
+      const pass = (passInput?.value || '').trim();
+
+      if (!pass) {
+        showToast('Vui lòng nhập mật khẩu quản trị.', 'warning');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Đang xác thực...';
+      }
+
+      let authorized = false;
+      let usedRemoteVerify = false;
 
       if (isApiConfigured()) {
         try {
           const data = await requestAppsScriptGet('verifyAdmin=1&password=' + encodeURIComponent(pass));
           if (data && typeof data.valid === 'boolean') {
             authorized = data.valid;
+            usedRemoteVerify = true;
           }
         } catch (err) {
-          console.warn('Xác thực qua API gặp lỗi, kiểm tra mật khẩu cục bộ:', err);
+          console.warn('Xác thực qua Apps Script gặp lỗi:', err);
         }
+      }
+
+      if (!usedRemoteVerify) {
+        authorized = pass === 'admin123';
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Vào trang Quản trị';
       }
 
       if (authorized) {
         isAdmin = true;
-        document.getElementById('adminPassword').value = '';
         closeAdminLoginModal();
         updateAdminUI();
         renderActiveTab();
@@ -935,6 +1065,7 @@
         showToast('Đã chuyển sang chế độ Quản trị viên Chi bộ BMBSBBCG!', 'info');
       } else {
         showToast('Mật khẩu quản trị chưa chính xác.', 'error');
+        passInput?.focus();
       }
     }
 
