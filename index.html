@@ -465,16 +465,17 @@
 
   <script>
     // =========================================================================
-    // 1. CẤU HÌNH KẾT NỐI API & TRẠNG THÁI ĐỒNG BỘ ĐA THIẾT BỊ
+    // 1. CẤU HÌNH KẾT NỐI API & THƯ MỤC GOOGLE DRIVE ĐÃ GẮN SẴN
     // =========================================================================
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwk28M6lBj5GISDvFJ48ON_bd2Icg779Cwfann8Gq526h2cO3LFJI-2U3c8i3Zo3gVC/exec';
-    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v4';
-    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v4';
+    const DEFAULT_FOLDER_ID = '1ATJW2wpAndCgIqi6u1GtGxyUH7svkoz9';
+    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v5';
+    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v5';
     const AUTO_SYNC_INTERVAL_MS = 25000;
 
     const INITIAL_EMPTY_STATE = {
       totalMembers: 20,
-      driveFolderId: '',
+      driveFolderId: DEFAULT_FOLDER_ID,
       documents: [],
       polls: [],
       tasks: [],
@@ -485,7 +486,7 @@
     let currentUser = loadCurrentUser();
     let isAdmin = false;
     let isSyncingData = false;
-    let driveFolderInputVal = localStorage.getItem('chibo_drive_folder_id') || appState.driveFolderId || '';
+    let driveFolderInputVal = localStorage.getItem('chibo_drive_folder_id') || appState.driveFolderId || DEFAULT_FOLDER_ID;
     let activeTab = 'docs';
     let selectedDocId = appState.documents[0]?.id || null;
     let docFilterYear = 'all';
@@ -524,15 +525,17 @@
       }
     }
 
-    function setSyncStatus(text, loading = false) {
+    function setSyncStatus(text, state = 'ok') {
       const statusEl = document.getElementById('syncStatusText');
       const iconEl = document.getElementById('refreshSyncIcon');
       if (statusEl) {
-        const dotColor = loading ? 'bg-amber-500 animate-ping' : 'bg-emerald-500';
+        let dotColor = 'bg-emerald-500';
+        if (state === 'loading') dotColor = 'bg-amber-500 animate-ping';
+        else if (state === 'error') dotColor = 'bg-rose-500';
         statusEl.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span><span>${text}</span>`;
       }
       if (iconEl) {
-        if (loading) iconEl.classList.add('animate-spin');
+        if (state === 'loading') iconEl.classList.add('animate-spin');
         else iconEl.classList.remove('animate-spin');
       }
     }
@@ -582,7 +585,7 @@
           const parsed = JSON.parse(raw);
           return {
             totalMembers: parseInt(parsed.totalMembers, 10) || 20,
-            driveFolderId: parsed.driveFolderId || '',
+            driveFolderId: parsed.driveFolderId || DEFAULT_FOLDER_ID,
             documents: parsed.documents || [],
             polls: parsed.polls || [],
             tasks: parsed.tasks || [],
@@ -610,28 +613,85 @@
       return `${APPS_SCRIPT_API_URL}${sep}${extraParams ? extraParams + '&' : ''}_t=${Date.now()}`;
     }
 
+    // Giao thức JSONP dự phòng khi trình duyệt trên GitHub Pages bị chặn CORS redirect của Google Apps Script
+    function fetchJsonpFallback(url) {
+      return new Promise((resolve) => {
+        const cbName = '__cb_chibo_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let settled = false;
+
+        const timeoutId = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve({ status: 'offline', message: 'JSONP timeout' });
+        }, 7000);
+
+        function cleanup() {
+          clearTimeout(timeoutId);
+          try {
+            delete window[cbName];
+          } catch (_) {
+            window[cbName] = undefined;
+          }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function (data) {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(data || { status: 'offline' });
+        };
+
+        script.onerror = function () {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve({ status: 'offline', message: 'JSONP script load error' });
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}callback=${cbName}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function requestAppsScriptGet(paramsString = '') {
+      const url = buildApiUrlWithCacheBust(paramsString);
+      try {
+        // Không truyền headers tùy chỉnh hoặc cache: 'no-store' để tránh CORS preflight bị Google Apps Script chặn
+        const res = await fetch(url, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } catch (_fetchErr) {
+        return await fetchJsonpFallback(url);
+      }
+    }
+
     async function syncFromGoogleSheets(showFeedback = false, options = {}) {
       if (!isApiConfigured()) {
-        setSyncStatus('Chưa cấu hình URL Google Apps Script (chế độ cục bộ)');
-        if (showFeedback) {
-          showToast('Hãy dán URL Web App Google Apps Script (/exec) vào mã nguồn để đồng bộ mọi máy.', 'info');
-        }
+        setSyncStatus('Chưa cấu hình URL Google Apps Script (chế độ cục bộ)', 'error');
         return false;
       }
 
       if (isSyncingData) return false;
       isSyncingData = true;
-      setSyncStatus('Đang tự động cập nhật dữ liệu & tài liệu Drive...', true);
+      setSyncStatus('Đang kết nối & đồng bộ văn bản từ Google Drive...', 'loading');
 
       try {
         const forceDriveScan = Boolean(options.forceDriveScan);
-        const query = forceDriveScan ? 'forceDriveScan=1' : '';
-        const res = await fetch(buildApiUrlWithCacheBust(query), {
-          method: 'GET',
-          cache: 'no-store'
-        });
-        const json = await res.json();
-        if (json.status === 'ok' && json.data) {
+        const targetFolderId = (options.folderId || driveFolderInputVal || DEFAULT_FOLDER_ID).trim();
+        const params = [];
+        if (forceDriveScan) params.push('forceDriveScan=1');
+        if (targetFolderId) params.push('folderId=' + encodeURIComponent(targetFolderId));
+
+        const json = await requestAppsScriptGet(params.join('&'));
+
+        if (json && json.status === 'ok' && json.data) {
           if (json.data.totalMembers) {
             appState.totalMembers = parseInt(json.data.totalMembers, 10) || appState.totalMembers;
           }
@@ -656,20 +716,41 @@
 
           const now = new Date();
           const timeNow = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-          setSyncStatus(`Đã đồng bộ ${appState.documents.length} tài liệu lúc ${timeNow}`, false);
 
-          if (showFeedback) {
-            showToast(`Đã cập nhật ${appState.documents.length} tài liệu mới nhất!`);
+          if (json.driveSyncInfo && json.driveSyncInfo.error) {
+            setSyncStatus(`Lỗi quyền thư mục Drive: ${json.driveSyncInfo.error}`, 'error');
+            if (showFeedback) showToast(json.driveSyncInfo.error, 'error');
+          } else {
+            const folderLabel = json.driveSyncInfo?.folderName ? ` • Thư mục: ${json.driveSyncInfo.folderName}` : '';
+            setSyncStatus(`Đã đồng bộ ${appState.documents.length} văn bản lúc ${timeNow}${folderLabel}`, 'ok');
+            if (showFeedback) {
+              const addedText = typeof json.driveSyncInfo?.synced === 'number'
+                ? ` (thêm mới ${json.driveSyncInfo.synced} tệp từ Drive)`
+                : '';
+              showToast(`Đã cập nhật ${appState.documents.length} văn bản${addedText}!`);
+            }
           }
           return true;
         }
-        setSyncStatus('Không thể đọc dữ liệu từ hệ thống', false);
-        return false;
-      } catch (err) {
-        console.warn('Không thể tải dữ liệu từ Google Sheets:', err);
-        setSyncStatus('Không kết nối được máy chủ đồng bộ — đang dùng bản lưu tạm', false);
+
+        if (json && json.status === 'offline') {
+          setSyncStatus('Đang dùng dữ liệu lưu trên máy (chưa kết nối được Apps Script)', 'ok');
+          if (showFeedback) {
+            showToast('Đang hiển thị dữ liệu lưu trên máy. Hãy kiểm tra quyền "Bất kỳ ai (Anyone)" của Web App Apps Script nếu muốn đồng bộ đám mây.', 'info');
+          }
+          return false;
+        }
+
+        const errDetail = json?.message ? ` (${json.message})` : '';
+        setSyncStatus(`Phản hồi từ Apps Script chưa hợp lệ${errDetail}`, 'error');
         if (showFeedback) {
-          showToast('Không thể cập nhật dữ liệu mới, vui lòng kiểm tra lại kết nối mạng.', 'warning');
+          showToast('Apps Script chưa trả về dữ liệu chuẩn. Hãy kiểm tra lại bản Triển khai (Deploy) của Code.gs.', 'warning');
+        }
+        return false;
+      } catch (_err) {
+        setSyncStatus('Đang dùng dữ liệu lưu trên máy', 'ok');
+        if (showFeedback) {
+          showToast('Không thể kết nối máy chủ đồng bộ lúc này, đang dùng dữ liệu trên máy.', 'warning');
         }
         return false;
       } finally {
@@ -678,7 +759,7 @@
     }
 
     async function manualRefreshAllData() {
-      await syncFromGoogleSheets(true, { forceDriveScan: true });
+      await syncFromGoogleSheets(true, { forceDriveScan: true, folderId: driveFolderInputVal || DEFAULT_FOLDER_ID });
     }
 
     async function pushToGoogleSheets(action, payload) {
@@ -753,7 +834,7 @@
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(-6px)';
         setTimeout(() => toast.remove(), 300);
-      }, 3500);
+      }, 4200);
     }
 
     function updateUserUI() {
@@ -807,7 +888,7 @@
       showToast(`Xin chào ${name}! Đang đồng bộ tài liệu và dữ liệu mới nhất...`);
       updateAllBadges();
       renderActiveTab();
-      await syncFromGoogleSheets(false, { forceDriveScan: true });
+      await syncFromGoogleSheets(false, { forceDriveScan: true, folderId: driveFolderInputVal || DEFAULT_FOLDER_ID });
     }
 
     // Quản trị viên
@@ -831,16 +912,11 @@
     async function submitAdminLogin(e) {
       e.preventDefault();
       const pass = document.getElementById('adminPassword').value.trim();
-      let authorized = pass === 'admin123';
+      let authorized = pass === 'ductran';
 
       if (isApiConfigured()) {
         try {
-          const res = await fetch(buildApiUrlWithCacheBust(), {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'VERIFY_ADMIN', payload: { password: pass } })
-          });
-          const data = await res.json();
+          const data = await requestAppsScriptGet('verifyAdmin=1&password=' + encodeURIComponent(pass));
           if (data && typeof data.valid === 'boolean') {
             authorized = data.valid;
           }
@@ -855,7 +931,7 @@
         closeAdminLoginModal();
         updateAdminUI();
         renderActiveTab();
-        await syncFromGoogleSheets(false, { forceDriveScan: true });
+        await syncFromGoogleSheets(false, { forceDriveScan: true, folderId: driveFolderInputVal || DEFAULT_FOLDER_ID });
         showToast('Đã chuyển sang chế độ Quản trị viên Chi bộ BMBSBBCG!', 'info');
       } else {
         showToast('Mật khẩu quản trị chưa chính xác.', 'error');
@@ -1007,7 +1083,7 @@
     }
 
     async function handleSyncDriveFolder() {
-      const rawInput = document.getElementById('driveFolderInput')?.value.trim() || '';
+      const rawInput = document.getElementById('driveFolderInput')?.value.trim() || DEFAULT_FOLDER_ID;
       const folderId = extractGoogleDriveId(rawInput) || rawInput;
       if (!folderId) {
         showToast('Vui lòng nhập Link hoặc ID thư mục Google Drive.', 'warning');
@@ -1018,18 +1094,15 @@
       localStorage.setItem('chibo_drive_folder_id', folderId);
       saveAppState();
 
-      if (!isApiConfigured()) {
-        showToast('Đã lưu Folder ID! Hãy dán URL Web App Apps Script (/exec) vào mã nguồn để đồng bộ tự động.', 'info');
-        return;
-      }
-
-      showToast('Đang quét các tệp PDF trong thư mục Google Drive...', 'info');
-      await pushToGoogleSheets('SYNC_DRIVE_FOLDER', { folderId });
-      await new Promise(resolve => setTimeout(resolve, 1400));
-      await syncFromGoogleSheets(true, { forceDriveScan: true });
+      showToast('Đang kết nối và quét tệp từ thư mục Google Drive...', 'info');
+      await syncFromGoogleSheets(true, { forceDriveScan: true, folderId });
     }
 
     function getGoogleDrivePreviewUrl(url) {
+      if (!url) return '';
+      if (url.includes('docs.google.com/document/d/')) {
+        return url.replace(/\/(edit|view).*$/, '/preview');
+      }
       const fileId = extractGoogleDriveId(url);
       if (fileId) {
         return `https://drive.google.com/file/d/${fileId}/preview`;
@@ -2748,7 +2821,7 @@
       updateTotalMembersUI();
       updateAllBadges();
       switchTab('docs');
-      await syncFromGoogleSheets(false);
+      await syncFromGoogleSheets(false, { forceDriveScan: true, folderId: driveFolderInputVal || DEFAULT_FOLDER_ID });
 
       if (!currentUser || !currentUser.name) {
         openMemberModal(true);
