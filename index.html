@@ -240,7 +240,7 @@
 
   <!-- MODAL 1: KÊ KHAI TÊN THÀNH VIÊN -->
   <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fadeIn">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
       <div class="flex items-center gap-3 mb-4">
         <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -248,8 +248,8 @@
           </svg>
         </div>
         <div>
-          <h3 class="text-lg font-bold text-slate-900">Kê khai thông tin thành viên</h3>
-          <p class="text-xs text-slate-500">Tự động cập nhật tài liệu mới và ghi nhận tiến độ quán triệt</p>
+          <h3 class="text-lg font-bold text-slate-900">Đăng nhập / Kê khai thành viên</h3>
+          <p class="text-xs text-slate-500">Tự động đồng bộ toàn bộ tài liệu & dữ liệu mới nhất khi mở máy</p>
         </div>
       </div>
 
@@ -269,7 +269,7 @@
             Đóng
           </button>
           <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20">
-            Lưu & Cập nhật tài liệu
+            Lưu & Cập nhật dữ liệu
           </button>
         </div>
       </form>
@@ -465,15 +465,16 @@
 
   <script>
     // =========================================================================
-    // 1. CẤU HÌNH KẾT NỐI API & TRẠNG THÁI SẠCH (BẢN TRIỂN KHAI CHÍNH THỨC)
+    // 1. CẤU HÌNH KẾT NỐI API & TRẠNG THÁI ĐỒNG BỘ ĐA THIẾT BỊ
     // =========================================================================
-    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwk28M6lBj5GISDvFJ48ON_bd2Icg779Cwfann8Gq526h2cO3LFJI-2U3c8i3Zo3gVC/exec
-';
-    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v3';
-    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v3';
+    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwk28M6lBj5GISDvFJ48ON_bd2Icg779Cwfann8Gq526h2cO3LFJI-2U3c8i3Zo3gVC/exec';
+    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v4';
+    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v4';
+    const AUTO_SYNC_INTERVAL_MS = 25000;
 
     const INITIAL_EMPTY_STATE = {
       totalMembers: 20,
+      driveFolderId: '',
       documents: [],
       polls: [],
       tasks: [],
@@ -484,13 +485,17 @@
     let currentUser = loadCurrentUser();
     let isAdmin = false;
     let isSyncingData = false;
-    let driveFolderInputVal = localStorage.getItem('chibo_drive_folder_id') || '';
+    let driveFolderInputVal = localStorage.getItem('chibo_drive_folder_id') || appState.driveFolderId || '';
     let activeTab = 'docs';
     let selectedDocId = appState.documents[0]?.id || null;
     let docFilterYear = 'all';
     let docFilterMonth = 'all';
     let statsFilterSource = 'all';
     let statsSearchKeyword = '';
+
+    function isApiConfigured() {
+      return Boolean(APPS_SCRIPT_API_URL) && !APPS_SCRIPT_API_URL.includes('THAY_MA_CUA_BAN');
+    }
 
     function getTotalMembers() {
       const val = parseInt(appState.totalMembers, 10);
@@ -553,7 +558,7 @@
       modal.classList.remove('flex');
     }
 
-    function saveTotalMembersForm(e) {
+    async function saveTotalMembersForm(e) {
       e.preventDefault();
       if (!isAdmin) return;
       const num = parseInt(document.getElementById('inputTotalMembers').value, 10);
@@ -564,7 +569,7 @@
       appState.totalMembers = num;
       saveAppState();
       updateTotalMembersUI();
-      pushToGoogleSheets('UPDATE_CONFIG', { totalMembers: num });
+      await pushToGoogleSheets('UPDATE_CONFIG', { totalMembers: num });
       closeTotalMembersModal();
       renderActiveTab();
       showToast(`Đã cập nhật Tổng số thành viên thành ${num}!`);
@@ -576,7 +581,8 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           return {
-            totalMembers: parsed.totalMembers || 20,
+            totalMembers: parseInt(parsed.totalMembers, 10) || 20,
+            driveFolderId: parsed.driveFolderId || '',
             documents: parsed.documents || [],
             polls: parsed.polls || [],
             tasks: parsed.tasks || [],
@@ -599,26 +605,28 @@
       updateTotalMembersUI();
     }
 
-    function buildApiUrlWithCacheBust() {
+    function buildApiUrlWithCacheBust(extraParams = '') {
       const sep = APPS_SCRIPT_API_URL.includes('?') ? '&' : '?';
-      return `${APPS_SCRIPT_API_URL}${sep}_t=${Date.now()}`;
+      return `${APPS_SCRIPT_API_URL}${sep}${extraParams ? extraParams + '&' : ''}_t=${Date.now()}`;
     }
 
-    async function syncFromGoogleSheets(showFeedback = false) {
-      if (!APPS_SCRIPT_API_URL || APPS_SCRIPT_API_URL.includes('THAY_MA_CUA_BAN')) {
-        setSyncStatus('Chế độ dữ liệu cục bộ (chưa gắn link Google Apps Script)');
+    async function syncFromGoogleSheets(showFeedback = false, options = {}) {
+      if (!isApiConfigured()) {
+        setSyncStatus('Chưa cấu hình URL Google Apps Script (chế độ cục bộ)');
         if (showFeedback) {
-          showToast('Chưa gắn URL Google Apps Script nên đang hiển thị dữ liệu trên thiết bị.', 'info');
+          showToast('Hãy dán URL Web App Google Apps Script (/exec) vào mã nguồn để đồng bộ mọi máy.', 'info');
         }
         return false;
       }
 
       if (isSyncingData) return false;
       isSyncingData = true;
-      setSyncStatus('Đang cập nhật tài liệu mới nhất từ hệ thống...', true);
+      setSyncStatus('Đang tự động cập nhật dữ liệu & tài liệu Drive...', true);
 
       try {
-        const res = await fetch(buildApiUrlWithCacheBust(), {
+        const forceDriveScan = Boolean(options.forceDriveScan);
+        const query = forceDriveScan ? 'forceDriveScan=1' : '';
+        const res = await fetch(buildApiUrlWithCacheBust(query), {
           method: 'GET',
           cache: 'no-store'
         });
@@ -626,6 +634,11 @@
         if (json.status === 'ok' && json.data) {
           if (json.data.totalMembers) {
             appState.totalMembers = parseInt(json.data.totalMembers, 10) || appState.totalMembers;
+          }
+          if (json.data.driveFolderId) {
+            appState.driveFolderId = json.data.driveFolderId;
+            driveFolderInputVal = json.data.driveFolderId;
+            localStorage.setItem('chibo_drive_folder_id', json.data.driveFolderId);
           }
           appState.documents = json.data.documents || [];
           appState.polls = json.data.polls || [];
@@ -654,9 +667,9 @@
         return false;
       } catch (err) {
         console.warn('Không thể tải dữ liệu từ Google Sheets:', err);
-        setSyncStatus('Mất kết nối mạng khi cập nhật — đang hiển thị bản lưu gần nhất', false);
+        setSyncStatus('Không kết nối được máy chủ đồng bộ — đang dùng bản lưu tạm', false);
         if (showFeedback) {
-          showToast('Không thể cập nhật mới, vui lòng kiểm tra kết nối mạng trên điện thoại.', 'warning');
+          showToast('Không thể cập nhật dữ liệu mới, vui lòng kiểm tra lại kết nối mạng.', 'warning');
         }
         return false;
       } finally {
@@ -665,20 +678,22 @@
     }
 
     async function manualRefreshAllData() {
-      await syncFromGoogleSheets(true);
+      await syncFromGoogleSheets(true, { forceDriveScan: true });
     }
 
     async function pushToGoogleSheets(action, payload) {
-      if (!APPS_SCRIPT_API_URL || APPS_SCRIPT_API_URL.includes('THAY_MA_CUA_BAN')) return;
+      if (!isApiConfigured()) return false;
       try {
         await fetch(APPS_SCRIPT_API_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action, payload })
         });
+        return true;
       } catch (err) {
         console.error('Lỗi đồng bộ Google Sheets:', err);
+        return false;
       }
     }
 
@@ -789,10 +804,10 @@
       const modal = document.getElementById('memberModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-      showToast(`Xin chào ${name}! Đang cập nhật các tài liệu mới nhất...`);
+      showToast(`Xin chào ${name}! Đang đồng bộ tài liệu và dữ liệu mới nhất...`);
       updateAllBadges();
       renderActiveTab();
-      await syncFromGoogleSheets(false);
+      await syncFromGoogleSheets(false, { forceDriveScan: true });
     }
 
     // Quản trị viên
@@ -813,16 +828,34 @@
       modal.classList.remove('flex');
     }
 
-    function submitAdminLogin(e) {
+    async function submitAdminLogin(e) {
       e.preventDefault();
       const pass = document.getElementById('adminPassword').value.trim();
-      if (pass === 'admin123') {
+      let authorized = pass === 'admin123';
+
+      if (isApiConfigured()) {
+        try {
+          const res = await fetch(buildApiUrlWithCacheBust(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'VERIFY_ADMIN', payload: { password: pass } })
+          });
+          const data = await res.json();
+          if (data && typeof data.valid === 'boolean') {
+            authorized = data.valid;
+          }
+        } catch (err) {
+          console.warn('Xác thực qua API gặp lỗi, kiểm tra mật khẩu cục bộ:', err);
+        }
+      }
+
+      if (authorized) {
         isAdmin = true;
         document.getElementById('adminPassword').value = '';
         closeAdminLoginModal();
         updateAdminUI();
         renderActiveTab();
-        syncFromGoogleSheets(false);
+        await syncFromGoogleSheets(false, { forceDriveScan: true });
         showToast('Đã chuyển sang chế độ Quản trị viên Chi bộ BMBSBBCG!', 'info');
       } else {
         showToast('Mật khẩu quản trị chưa chính xác.', 'error');
@@ -981,18 +1014,19 @@
         return;
       }
       driveFolderInputVal = folderId;
+      appState.driveFolderId = folderId;
       localStorage.setItem('chibo_drive_folder_id', folderId);
+      saveAppState();
 
-      if (!APPS_SCRIPT_API_URL || APPS_SCRIPT_API_URL.includes('THAY_MA_CUA_BAN')) {
+      if (!isApiConfigured()) {
         showToast('Đã lưu Folder ID! Hãy dán URL Web App Apps Script (/exec) vào mã nguồn để đồng bộ tự động.', 'info');
         return;
       }
 
       showToast('Đang quét các tệp PDF trong thư mục Google Drive...', 'info');
       await pushToGoogleSheets('SYNC_DRIVE_FOLDER', { folderId });
-      setTimeout(async () => {
-        await syncFromGoogleSheets(true);
-      }, 1500);
+      await new Promise(resolve => setTimeout(resolve, 1400));
+      await syncFromGoogleSheets(true, { forceDriveScan: true });
     }
 
     function getGoogleDrivePreviewUrl(url) {
@@ -1288,7 +1322,7 @@
         viewerHtml = `
           <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
             <p class="text-sm font-semibold text-slate-700">Chưa có văn bản quán triệt nào hiển thị trên hệ thống.</p>
-            <p class="text-xs text-slate-500">Nếu vừa có văn bản mới được đưa lên, hãy bấm nút cập nhật bên dưới.</p>
+            <p class="text-xs text-slate-500">Nếu vừa có văn bản mới được đưa lên Drive, hãy bấm nút cập nhật bên dưới.</p>
             <button onclick="manualRefreshAllData()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
               🔄 Cập nhật tài liệu ngay
             </button>
@@ -1354,7 +1388,7 @@
       }
     }
 
-    function confirmAcknowledge(docId) {
+    async function confirmAcknowledge(docId) {
       if (!currentUser || !currentUser.name) {
         openMemberModal(true);
         return;
@@ -1379,7 +1413,7 @@
       });
 
       saveAppState();
-      pushToGoogleSheets('CONFIRM_ACK', { docId, name: currentUser.name, time: timeStr });
+      await pushToGoogleSheets('CONFIRM_ACK', { docId, name: currentUser.name, time: timeStr });
       renderDocsTab(document.getElementById('mainContent'));
       showToast(`Đã ghi nhận xác nhận quán triệt của ${currentUser.name}!`);
     }
@@ -1433,7 +1467,7 @@
       modal.classList.remove('flex');
     }
 
-    function saveDocumentForm(e) {
+    async function saveDocumentForm(e) {
       e.preventDefault();
       const editId = document.getElementById('editDocId').value;
       const title = document.getElementById('docTitle').value.trim();
@@ -1456,7 +1490,8 @@
           doc.issuedDate = issuedDate;
           doc.driveUrl = driveUrl;
           doc.fullContent = fullContent;
-          pushToGoogleSheets('SAVE_DOCUMENT', doc);
+          saveAppState();
+          await pushToGoogleSheets('SAVE_DOCUMENT', doc);
           showToast('Đã cập nhật văn bản thành công!');
         }
       } else {
@@ -1473,22 +1508,22 @@
         };
         appState.documents.unshift(newDoc);
         selectedDocId = newDoc.id;
-        pushToGoogleSheets('SAVE_DOCUMENT', newDoc);
+        saveAppState();
+        await pushToGoogleSheets('SAVE_DOCUMENT', newDoc);
         showToast(`Đã thêm văn bản mới vào Tháng ${month}/${year}!`);
       }
 
-      saveAppState();
       closeDocFormModal();
       renderDocsTab(document.getElementById('mainContent'));
     }
 
-    function deleteDocument(docId) {
+    async function deleteDocument(docId) {
       appState.documents = appState.documents.filter(d => d.id !== docId);
       if (selectedDocId === docId) {
         selectedDocId = appState.documents[0]?.id || null;
       }
       saveAppState();
-      pushToGoogleSheets('DELETE_DOCUMENT', { id: docId });
+      await pushToGoogleSheets('DELETE_DOCUMENT', { id: docId });
       renderDocsTab(document.getElementById('mainContent'));
       showToast('Đã xóa văn bản khỏi danh sách.', 'info');
     }
@@ -1862,7 +1897,7 @@
       container.innerHTML = adminCreateHtml + pollsHtml;
     }
 
-    function submitVote(pollId) {
+    async function submitVote(pollId) {
       if (!currentUser || !currentUser.name) {
         openMemberModal(true);
         return;
@@ -1957,7 +1992,7 @@
       }
 
       saveAppState();
-      pushToGoogleSheets('SUBMIT_VOTE', {
+      await pushToGoogleSheets('SUBMIT_VOTE', {
         pollId,
         name: currentUser.name,
         choiceSummary: choiceSummaryText,
@@ -1969,7 +2004,7 @@
       showToast('Đã ghi nhận phiếu bầu của bạn!');
     }
 
-    function addExtraComment(pollId) {
+    async function addExtraComment(pollId) {
       if (!currentUser || !currentUser.name) {
         openMemberModal(true);
         return;
@@ -1991,7 +2026,7 @@
       });
 
       saveAppState();
-      pushToGoogleSheets('ADD_COMMENT', {
+      await pushToGoogleSheets('ADD_COMMENT', {
         sourceId: pollId,
         sourceType: 'poll',
         author: currentUser.name,
@@ -2002,7 +2037,7 @@
       showToast('Đã thêm ý kiến đóng góp!');
     }
 
-    function createNewPoll(e) {
+    async function createNewPoll(e) {
       e.preventDefault();
       const pollType = document.getElementById('newPollType').value;
       const title = document.getElementById('newPollTitle').value.trim();
@@ -2045,25 +2080,25 @@
 
       appState.polls.unshift(newPoll);
       saveAppState();
-      pushToGoogleSheets('CREATE_POLL', newPoll);
+      await pushToGoogleSheets('CREATE_POLL', newPoll);
       renderPollsTab(document.getElementById('mainContent'));
       showToast('Đã tạo đợt bỏ phiếu mới!');
     }
 
-    function togglePollStatus(pollId) {
+    async function togglePollStatus(pollId) {
       const poll = appState.polls.find(p => p.id === pollId);
       if (!poll) return;
       poll.isOpen = !poll.isOpen;
       saveAppState();
-      pushToGoogleSheets('TOGGLE_POLL', { id: pollId, isOpen: poll.isOpen });
+      await pushToGoogleSheets('TOGGLE_POLL', { id: pollId, isOpen: poll.isOpen });
       renderPollsTab(document.getElementById('mainContent'));
       showToast(poll.isOpen ? 'Đã mở lại đợt bỏ phiếu.' : 'Đã đóng đợt bỏ phiếu.', 'info');
     }
 
-    function deletePoll(pollId) {
+    async function deletePoll(pollId) {
       appState.polls = appState.polls.filter(p => p.id !== pollId);
       saveAppState();
-      pushToGoogleSheets('DELETE_POLL', { id: pollId });
+      await pushToGoogleSheets('DELETE_POLL', { id: pollId });
       renderPollsTab(document.getElementById('mainContent'));
       showToast('Đã xóa cuộc bỏ phiếu.', 'info');
     }
@@ -2531,7 +2566,7 @@
       container.innerHTML = adminTaskFormHtml + `<div class="space-y-4">${tasksHtml}</div>`;
     }
 
-    function toggleTaskComplete(taskId) {
+    async function toggleTaskComplete(taskId) {
       if (!currentUser || !currentUser.name) {
         openMemberModal(true);
         return;
@@ -2548,11 +2583,11 @@
         showToast('Đã đánh dấu hoàn thành công việc!');
       }
       saveAppState();
-      pushToGoogleSheets('TOGGLE_TASK', { taskId, completedBy: task.completedBy });
+      await pushToGoogleSheets('TOGGLE_TASK', { taskId, completedBy: task.completedBy });
       renderTasksTab(document.getElementById('mainContent'));
     }
 
-    function addTaskNote(taskId) {
+    async function addTaskNote(taskId) {
       if (!currentUser || !currentUser.name) {
         openMemberModal(true);
         return;
@@ -2568,7 +2603,7 @@
       const timeStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       task.notes.push({ author: currentUser.name, text, time: timeStr });
       saveAppState();
-      pushToGoogleSheets('ADD_COMMENT', {
+      await pushToGoogleSheets('ADD_COMMENT', {
         sourceId: taskId,
         sourceType: 'task',
         author: currentUser.name,
@@ -2579,7 +2614,7 @@
       showToast('Đã lưu ghi chú công việc!');
     }
 
-    function addNewTask(e) {
+    async function addNewTask(e) {
       e.preventDefault();
       const title = document.getElementById('taskTitle').value.trim();
       const deadline = document.getElementById('taskDeadline').value.trim();
@@ -2598,15 +2633,15 @@
 
       appState.tasks.unshift(newTask);
       saveAppState();
-      pushToGoogleSheets('CREATE_TASK', newTask);
+      await pushToGoogleSheets('CREATE_TASK', newTask);
       renderTasksTab(document.getElementById('mainContent'));
       showToast('Đã thêm đầu việc nhắc nhở mới!');
     }
 
-    function deleteTask(taskId) {
+    async function deleteTask(taskId) {
       appState.tasks = appState.tasks.filter(t => t.id !== taskId);
       saveAppState();
-      pushToGoogleSheets('DELETE_TASK', { id: taskId });
+      await pushToGoogleSheets('DELETE_TASK', { id: taskId });
       renderTasksTab(document.getElementById('mainContent'));
       showToast('Đã xóa đầu việc.', 'info');
     }
@@ -2671,7 +2706,7 @@
       container.innerHTML = adminAnnFormHtml + `<div class="space-y-4">${annHtml}</div>`;
     }
 
-    function createAnnouncement(e) {
+    async function createAnnouncement(e) {
       e.preventDefault();
       const title = document.getElementById('annTitle').value.trim();
       const content = document.getElementById('annContent').value.trim();
@@ -2691,40 +2726,49 @@
 
       appState.announcements.unshift(newAnn);
       saveAppState();
-      pushToGoogleSheets('CREATE_ANNOUNCEMENT', newAnn);
+      await pushToGoogleSheets('CREATE_ANNOUNCEMENT', newAnn);
       renderAnnouncementsTab(document.getElementById('mainContent'));
       showToast('Đã đăng thông báo mới!');
     }
 
-    function deleteAnnouncement(annId) {
+    async function deleteAnnouncement(annId) {
       appState.announcements = appState.announcements.filter(a => a.id !== annId);
       saveAppState();
-      pushToGoogleSheets('DELETE_ANNOUNCEMENT', { id: annId });
+      await pushToGoogleSheets('DELETE_ANNOUNCEMENT', { id: annId });
       renderAnnouncementsTab(document.getElementById('mainContent'));
       showToast('Đã xóa thông báo.', 'info');
     }
 
     // =========================================================================
-    // 9. KHỞI CHẠY LẦN ĐẦU & TỰ ĐỘNG CẬP NHẬT KHI MỞ LẠI TRÊN ĐIỆN THOẠI
+    // 9. KHỞI CHẠY LẦN ĐẦU & TỰ ĐỘNG ĐỒNG BỘ KHI MỞ MÁY / ĐỔI THÀNH VIÊN
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       updateUserUI();
       updateAdminUI();
       updateTotalMembersUI();
       updateAllBadges();
       switchTab('docs');
-      syncFromGoogleSheets(false);
+      await syncFromGoogleSheets(false);
 
       if (!currentUser || !currentUser.name) {
         openMemberModal(true);
       }
+
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          syncFromGoogleSheets(false);
+        }
+      }, AUTO_SYNC_INTERVAL_MS);
     });
 
-    // Khi người dùng mở lại trình duyệt/tab trên điện thoại sau khi chuyển ứng dụng
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         syncFromGoogleSheets(false);
       }
+    });
+
+    window.addEventListener('focus', () => {
+      syncFromGoogleSheets(false);
     });
   </script>
 </body>
