@@ -2,17 +2,22 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chi bộ BMBSBBCG - Quán Triệt Văn Bản & Điều Hành Nội Bộ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chi bộ BMBSBBCG" />
+  <title>Chi bộ BMBSBBCG - App Điều Hành Nội Bộ (iOS & APK)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', sans-serif;
       background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 45%, #eef2ff 100%);
       color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
     }
     ::-webkit-scrollbar {
       width: 6px;
@@ -39,11 +44,14 @@
       transform-origin: left;
       animation: barGrow 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden pb-20 md:pb-0">
 
-  <!-- Toast / Thông báo nổi (Thay thế alert()) -->
+  <!-- Toast / Thông báo nổi -->
   <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 md:px-0"></div>
 
   <!-- Overlay trên Mobile khi mở Sidebar -->
@@ -64,7 +72,7 @@
             <h1 class="font-bold text-base tracking-tight text-white leading-tight">Chi bộ BMBSBBCG</h1>
             <p class="text-[11px] text-sky-200/80 flex items-center gap-1 mt-0.5">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
-              Cổng Điều Hành Trực Tuyến
+              App iOS & APK • v2.0
             </p>
           </div>
         </div>
@@ -133,9 +141,9 @@
         <button onclick="switchTab('tasks')" id="nav-tasks" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
           <span class="flex items-center gap-3">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span>Ghi chú & Nhắc việc</span>
+            <span>Nhắc hẹn & Việc làm</span>
           </span>
           <span id="badge-tasks" class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-400 text-slate-950">0</span>
         </button>
@@ -143,9 +151,9 @@
         <button onclick="switchTab('announcements')" id="nav-announcements" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
           <span class="flex items-center gap-3">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
-            <span>Thông báo nội bộ</span>
+            <span>Thông báo điện thoại</span>
           </span>
           <span id="badge-announcements" class="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-400 text-slate-950">0</span>
         </button>
@@ -161,11 +169,19 @@
           <button onclick="logoutAdmin()" class="text-[11px] text-emerald-100 underline hover:text-white">Thoát</button>
         </div>
 
+        <button id="changePasswordNavBtn" onclick="openChangePasswordModal()" class="hidden w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/30 transition-all">
+          <span>🔑 Tự đổi mật khẩu Quản trị</span>
+        </button>
+
         <button onclick="handleAdminSwitch()" id="adminToggleBtn" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-white/10 hover:bg-sky-500 text-white border border-white/15 transition-all shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
           <span id="adminToggleLabel">Đăng nhập Quản trị viên</span>
+        </button>
+
+        <button onclick="openMobileAppGuideModal()" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-100 border border-sky-400/30 transition">
+          <span>📱 Cài đặt iOS & APK</span>
         </button>
 
         <button onclick="manualRefreshAllData()" class="w-full text-center text-[11px] text-sky-200/80 hover:text-white py-1 transition">
@@ -198,8 +214,14 @@
         </div>
       </div>
 
-      <!-- Thông tin Tổng số thành viên & Nút cập nhật nhanh trên điện thoại -->
+      <!-- Thông tin Tổng số thành viên & Nút thông báo điện thoại / cập nhật -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="requestMobileNotificationPermission()" id="phoneNotifyBtn" title="Bật thông báo & chuông nhắc trên điện thoại"
+          class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0">
+          <span id="phoneNotifyIcon">🔔</span>
+          <span id="phoneNotifyLabel" class="hidden lg:inline">Bật thông báo</span>
+        </button>
+
         <button type="button" onclick="manualRefreshAllData()" id="refreshSyncBtn" title="Cập nhật tài liệu mới nhất"
           class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0">
           <svg id="refreshSyncIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -217,7 +239,7 @@
           <span id="editTotalMembersIcon" class="hidden ml-1 text-indigo-500" title="Điều chỉnh tổng số thành viên">✎</span>
         </button>
 
-        <button onclick="openMemberModal()" class="md:hidden px-2.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200 truncate max-w-[115px]" id="mobileUserBtn">
+        <button onclick="openMemberModal()" class="md:hidden px-2.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200 truncate max-w-[105px]" id="mobileUserBtn">
           Kê khai tên
         </button>
       </div>
@@ -232,31 +254,20 @@
       <span id="mobileTotalMembersLabel" class="sm:hidden font-bold text-indigo-700 shrink-0 ml-2">Tổng số: 20</span>
     </div>
 
-    <!-- Khung hướng dẫn & chẩn đoán khi gặp lỗi kết nối / quyền truy cập Apps Script -->
-    <div id="apiDiagnosticBanner" class="hidden mx-4 sm:mx-6 mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-slate-800 shadow-xs space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[11px] font-bold">KIỂM TRA KẾT NỐI</span>
-          <p id="apiDiagnosticReason" class="text-xs sm:text-sm font-bold text-amber-950">
-            Không tải được script từ Google Apps Script do quyền truy cập chưa đặt ở "Bất kỳ ai (Anyone)" hoặc bản Deploy chưa mới.
-          </p>
-        </div>
-        <div class="flex items-center gap-2">
-          <a id="directExecTestLink" href="#" target="_blank" rel="noopener noreferrer"
-            class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold transition">
-            Mở link /exec kiểm tra ↗
-          </a>
-          <button type="button" onclick="manualRefreshAllData()"
-            class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">
-            Thử kết nối lại
-          </button>
-        </div>
+    <!-- Khung nhắc hẹn & thông báo trên điện thoại -->
+    <div id="reminderNoticeBar" class="hidden mx-4 sm:mx-6 mt-3 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-sky-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs">
+      <div class="flex items-center gap-2 text-amber-950 font-semibold">
+        <span>⏰</span>
+        <span id="reminderNoticeText">Bạn có lịch nhắc hẹn hoặc thông báo mới trên điện thoại.</span>
       </div>
-      <ol class="list-decimal list-inside text-xs text-slate-700 space-y-1 bg-white/80 p-3 rounded-xl border border-amber-200/80">
-        <li>Mở dự án <strong>Google Apps Script</strong> → bấm <strong>Triển khai (Deploy) → Quản lý các lần triển khai (Manage deployments)</strong>.</li>
-        <li>Bấm biểu tượng <strong>Chỉnh sửa (✎)</strong> → chọn <strong>Phiên bản mới (New version)</strong>, mục <strong>Người có quyền truy cập (Who has access)</strong> chọn <strong>Bất kỳ ai (Anyone)</strong> → bấm <strong>Triển khai (Deploy)</strong>.</li>
-        <li>Nếu vẫn báo lỗi, hãy mở link <code>/exec</code> trực tiếp ở tab mới: nếu hiện trang yêu cầu đăng nhập tài khoản Google nghĩa là quyền truy cập đang bị chặn.</li>
-      </ol>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="switchTab('tasks')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">
+          Xem nhắc hẹn
+        </button>
+        <button type="button" onclick="dismissReminderBanner()" class="text-slate-500 hover:text-slate-800 font-bold px-1.5">
+          &times;
+        </button>
+      </div>
     </div>
 
     <!-- Vùng render nội dung động -->
@@ -264,6 +275,30 @@
       <!-- Nội dung sẽ được render bằng JavaScript -->
     </main>
   </div>
+
+  <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG TRÊN ĐIỆN THOẠI (MOBILE BOTTOM NAV - iOS & ANDROID APK) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 flex items-center justify-around px-1 py-1.5 safe-bottom shadow-lg">
+    <button onclick="switchTab('docs')" id="mnav-docs" class="mnav-item flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-semibold text-indigo-700">
+      <span>📄</span>
+      <span class="mt-0.5">Văn bản</span>
+    </button>
+    <button onclick="switchTab('polls')" id="mnav-polls" class="mnav-item flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-semibold text-slate-600">
+      <span>🗳️</span>
+      <span class="mt-0.5">Bỏ phiếu</span>
+    </button>
+    <button onclick="switchTab('tasks')" id="mnav-tasks" class="mnav-item flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-semibold text-slate-600">
+      <span>⏰</span>
+      <span class="mt-0.5">Nhắc hẹn</span>
+    </button>
+    <button onclick="switchTab('announcements')" id="mnav-announcements" class="mnav-item flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-semibold text-slate-600">
+      <span>🔔</span>
+      <span class="mt-0.5">Thông báo</span>
+    </button>
+    <button onclick="openMobileAppGuideModal()" class="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-semibold text-slate-600">
+      <span>📱</span>
+      <span class="mt-0.5">iOS/APK</span>
+    </button>
+  </nav>
 
   <!-- MODAL 1: KÊ KHAI TÊN THÀNH VIÊN -->
   <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
@@ -276,7 +311,7 @@
         </div>
         <div>
           <h3 class="text-lg font-bold text-slate-900">Đăng nhập / Kê khai thành viên</h3>
-          <p class="text-xs text-slate-500">Tự động đồng bộ toàn bộ tài liệu & dữ liệu mới nhất khi mở máy</p>
+          <p class="text-xs text-slate-500">Tự động cập nhật dữ liệu mới (1 lần cho phiên đăng nhập)</p>
         </div>
       </div>
 
@@ -315,7 +350,7 @@
           </div>
           <div>
             <h3 class="text-lg font-bold text-slate-900">Đăng nhập Quản trị viên</h3>
-            <p class="text-xs text-slate-500">Quản lý văn bản, bỏ phiếu, nhắc việc & thông báo</p>
+            <p class="text-xs text-slate-500">Quản lý văn bản, bỏ phiếu, nhắc hẹn & thông báo</p>
           </div>
         </div>
         <button onclick="closeAdminLoginModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Đóng cửa sổ">
@@ -359,6 +394,87 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL ĐỔI MẬT KHẨU QUẢN TRỊ VIÊN TRỰC TIẾP TRÊN APP -->
+  <div id="changePasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[11px] font-bold">BẢO MẬT</span>
+          <h3 class="text-base font-bold text-slate-900">Tự đổi mật khẩu Quản trị viên</h3>
+        </div>
+        <button onclick="closeChangePasswordModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="submitChangePasswordForm(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu hiện tại <span class="text-rose-500">*</span></label>
+          <input type="password" id="currentAdminPassInput" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu mới (tối thiểu 6 ký tự) <span class="text-rose-500">*</span></label>
+          <input type="password" id="newAdminPassInput" required minlength="6"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nhập lại mật khẩu mới <span class="text-rose-500">*</span></label>
+          <input type="password" id="confirmAdminPassInput" required minlength="6"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
+          <button type="submit" id="saveNewPassBtn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Lưu mật khẩu mới</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL HƯỚNG DẪN CÀI ĐẶT APP TRÊN iOS & APK (ANDROID) -->
+  <div id="mobileAppGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 my-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-bold">MOBILE APP</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-1">Cài đặt & Sử dụng trên iOS (iPhone/iPad) và Android (APK)</h3>
+        </div>
+        <button onclick="closeMobileAppGuideModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+          <p class="font-bold text-sky-950 mb-1">1. Cài đặt trên iPhone / iPad (iOS)</p>
+          <p>Mở đường dẫn ứng dụng bằng trình duyệt <strong>Safari</strong> → bấm biểu tượng <strong>Chia sẻ (Share - ô vuông có mũi tên lên)</strong> → chọn <strong>Thêm vào Màn hình chính (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>. Biểu tượng <em>Chi bộ BMBSBBCG</em> sẽ xuất hiện như App iOS native.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <p class="font-bold text-emerald-950 mb-1">2. Đóng gói & Cài đặt file APK trên Android</p>
+          <p>Dán URL ứng dụng (trên GitHub Pages) vào <strong>PWABuilder.com</strong> hoặc <strong>WebIntoApp</strong> để xuất gói <strong>.APK</strong>, sau đó gửi file APK cho thành viên Android cài đặt trực tiếp.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+          <p class="font-bold text-amber-950 mb-1">3. Thông báo & Nhắc hẹn trên điện thoại</p>
+          <p>Bấm nút <strong>Bật thông báo</strong> ở thanh trên cùng để cấp quyền <em>Notification</em> cho trình duyệt/APK. Khi tới giờ hẹn hoặc có thông báo mới, app sẽ rung/hiện thông báo trên điện thoại, hiển thị banner nhắc việc và phát âm thanh báo nhẹ.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" onclick="sendTestPhoneNotification()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-bold transition">
+          🔔 Gửi thử thông báo điện thoại
+        </button>
+        <button type="button" onclick="closeMobileAppGuideModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold">
+          Đã hiểu
+        </button>
+      </div>
     </div>
   </div>
 
@@ -409,7 +525,7 @@
           </div>
           <div>
             <label class="block text-sm font-semibold text-slate-700 mb-1">Ngày ban hành</label>
-            <input type="text" id="docIssuedDate" placeholder="VD: 05/12/2026"
+            <input type="text" id="docIssuedDate" placeholder="VD: 06/12/2026"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
           </div>
         </div>
@@ -504,18 +620,333 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. CẤU HÌNH KẾT NỐI API & THƯ MỤC GOOGLE DRIVE ĐÃ GẮN SẴN
-    // =========================================================================
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbzBbTieRC5AJ74aQ-KFraMT31Q2WG8T1qEYOMxbl1qFO1iBVjXswrdCtMlouvU-PrRs/exec';
     const DEFAULT_FOLDER_ID = '1ATJW2wpAndCgIqi6u1GtGxyUH7svkoz9';
-    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v8';
-    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v8';
-    const AUTO_SYNC_INTERVAL_MS = 25000;
+    const STORAGE_KEY = 'chibo_bmbsbbcg_prod_v10';
+    const USER_KEY = 'chibo_bmbsbbcg_member_prod_v10';
+    const ADMIN_PASS_KEY = 'chibo_bmbsbbcg_admin_pass_v1';
+    const SESSION_SYNCED_ACCOUNT_KEY = 'chibo_bmbsbbcg_session_synced_account_v1';
+    const NOTIFIED_ITEMS_KEY = 'chibo_bmbsbbcg_notified_items_v1';
+
+    // =========================================================================
+    // 1. QUẢN LÝ MẬT KHẨU QUẢN TRỊ VIÊN (TỰ ĐỔI TRÊN APP & ĐỒNG BỘ API)
+    // =========================================================================
+    function getStoredAdminPassword() {
+      try {
+        return localStorage.getItem(ADMIN_PASS_KEY) || 'admin123';
+      } catch (_) {
+        return 'admin123';
+      }
+    }
+
+    function setStoredAdminPassword(newPass) {
+      try {
+        localStorage.setItem(ADMIN_PASS_KEY, newPass);
+      } catch (_) {}
+    }
+
+    function openChangePasswordModal() {
+      if (!isAdmin) return;
+      document.getElementById('currentAdminPassInput').value = '';
+      document.getElementById('newAdminPassInput').value = '';
+      document.getElementById('confirmAdminPassInput').value = '';
+      const modal = document.getElementById('changePasswordModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('currentAdminPassInput')?.focus(), 100);
+    }
+
+    function closeChangePasswordModal() {
+      const modal = document.getElementById('changePasswordModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitChangePasswordForm(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const currentPass = document.getElementById('currentAdminPassInput').value.trim();
+      const newPass = document.getElementById('newAdminPassInput').value.trim();
+      const confirmPass = document.getElementById('confirmAdminPassInput').value.trim();
+
+      if (currentPass !== getStoredAdminPassword()) {
+        showToast('Mật khẩu hiện tại chưa chính xác.', 'error');
+        return;
+      }
+      if (newPass.length < 6) {
+        showToast('Mật khẩu mới phải có ít nhất 6 ký tự.', 'warning');
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showToast('Xác nhận mật khẩu mới không khớp.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('saveNewPassBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Đang lưu...';
+      }
+
+      setStoredAdminPassword(newPass);
+      await pushToGoogleSheets('CHANGE_ADMIN_PASSWORD', {
+        currentPassword: currentPass,
+        newPassword: newPass
+      });
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Lưu mật khẩu mới';
+      }
+
+      closeChangePasswordModal();
+      showToast('Đã đổi mật khẩu Quản trị viên thành công!');
+    }
+
+    // =========================================================================
+    // 2. HỆ THỐNG NHẮC HẸN & THÔNG BÁO TRÊN ĐIỆN THOẠI (IOS & ANDROID APK)
+    // =========================================================================
+    function getNotifiedSet() {
+      try {
+        const raw = localStorage.getItem(NOTIFIED_ITEMS_KEY);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function saveNotifiedSet(setObj) {
+      try {
+        localStorage.setItem(NOTIFIED_ITEMS_KEY, JSON.stringify(Array.from(setObj).slice(-200)));
+      } catch (_) {}
+    }
+
+    function playGentleAlertBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.26);
+      } catch (_) {}
+    }
+
+    function updatePhoneNotificationButtonUI() {
+      const btn = document.getElementById('phoneNotifyBtn');
+      const label = document.getElementById('phoneNotifyLabel');
+      const icon = document.getElementById('phoneNotifyIcon');
+      if (!btn) return;
+
+      if (!('Notification' in window)) {
+        if (label) label.textContent = 'Nhắc trên app';
+        if (icon) icon.textContent = '🔔';
+        return;
+      }
+
+      if (Notification.permission === 'granted') {
+        if (label) label.textContent = 'Thông báo bật';
+        if (icon) icon.textContent = '🔔';
+        btn.classList.remove('bg-amber-50', 'text-amber-800', 'border-amber-200');
+        btn.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      } else {
+        if (label) label.textContent = 'Bật thông báo';
+        if (icon) icon.textContent = '🔕';
+      }
+    }
+
+    async function requestMobileNotificationPermission() {
+      if (!('Notification' in window)) {
+        showToast('Thiết bị đang dùng nhắc nhở trực tiếp trên màn hình ứng dụng.', 'info');
+        return;
+      }
+
+      if (Notification.permission === 'granted') {
+        sendDeviceNotification('Chi bộ BMBSBBCG', 'Thông báo điện thoại đã được bật sẵn sàng nhận nhắc hẹn.');
+        return;
+      }
+
+      try {
+        const perm = await Notification.requestPermission();
+        updatePhoneNotificationButtonUI();
+        if (perm === 'granted') {
+          sendDeviceNotification('Chi bộ BMBSBBCG', 'Đã bật thông báo & nhắc hẹn trên điện thoại thành công!');
+        } else {
+          showToast('Bạn có thể bật thông báo trong Cài đặt trình duyệt/app nếu muốn nhận chuông ngoài màn hình.', 'warning');
+        }
+      } catch (_) {
+        showToast('Vui lòng kiểm tra quyền thông báo trong cài đặt điện thoại.', 'info');
+      }
+    }
+
+    function sendDeviceNotification(title, body, vibrate = true) {
+      showToast(`${title}: ${body}`, 'info');
+      playGentleAlertBeep();
+      if (vibrate && navigator.vibrate) {
+        try { navigator.vibrate([120, 60, 120]); } catch (_) {}
+      }
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, {
+            body,
+            tag: 'chibo-bmbsbbcg-alert'
+          });
+        } catch (_) {}
+      }
+    }
+
+    function sendTestPhoneNotification() {
+      sendDeviceNotification('Nhắc hẹn Chi bộ BMBSBBCG', 'Đây là thông báo thử nghiệm trên điện thoại của bạn.');
+    }
+
+    function checkDueAppointmentsAndNotifications() {
+      const now = new Date();
+      const notifiedSet = getNotifiedSet();
+      let triggeredAny = false;
+
+      // 1. Kiểm tra các đầu việc / lịch nhắc hẹn có giờ hẹn (reminderAt)
+      (appState.tasks || []).forEach(task => {
+        if (!task.reminderAt) return;
+        const dueTime = new Date(task.reminderAt).getTime();
+        if (!Number.isFinite(dueTime)) return;
+        const diffMinutes = (dueTime - now.getTime()) / 60000;
+        const key = `task-due:${task.id}:${task.reminderAt}`;
+
+        if (diffMinutes <= 5 && diffMinutes >= -1440 && !notifiedSet.has(key)) {
+          notifiedSet.add(key);
+          triggeredAny = true;
+          sendDeviceNotification('⏰ Đến giờ nhắc hẹn!', `${task.title} (Hạn: ${task.deadline || 'Hôm nay'})`);
+        }
+      });
+
+      // 2. Kiểm tra thông báo nội bộ mới
+      (appState.announcements || []).forEach(ann => {
+        const key = `ann:${ann.id}`;
+        if (!notifiedSet.has(key)) {
+          notifiedSet.add(key);
+          triggeredAny = true;
+          sendDeviceNotification('📢 Thông báo Chi bộ BMBSBBCG', ann.title);
+        }
+      });
+
+      if (triggeredAny) {
+        saveNotifiedSet(notifiedSet);
+      }
+
+      evaluateAndShowReminders(false);
+    }
+
+    function evaluateAndShowReminders(forceToast = false) {
+      const userName = (currentUser?.name || '').trim().toLowerCase();
+      const unreadDocs = appState.documents.filter(
+        d => !d.acknowledgements.some(a => a.name.toLowerCase() === userName)
+      ).length;
+      const openPolls = appState.polls.filter(
+        p => p.isOpen && !p.participants.some(n => n.toLowerCase() === userName)
+      ).length;
+      const pendingTasks = appState.tasks.filter(
+        t => !t.completedBy.some(n => n.toLowerCase() === userName)
+      ).length;
+      const scheduledTasks = appState.tasks.filter(t => Boolean(t.reminderAt)).length;
+
+      const parts = [];
+      if (unreadDocs > 0) parts.push(`${unreadDocs} văn bản chưa xác nhận`);
+      if (openPolls > 0) parts.push(`${openPolls} cuộc bỏ phiếu đang mở`);
+      if (pendingTasks > 0) parts.push(`${pendingTasks} việc cần làm`);
+      if (scheduledTasks > 0) parts.push(`${scheduledTasks} lịch nhắc hẹn`);
+
+      const bar = document.getElementById('reminderNoticeBar');
+      const textEl = document.getElementById('reminderNoticeText');
+
+      if (parts.length > 0 && bar && textEl) {
+        const summary = `Nhắc hẹn & việc làm: ${parts.join(' • ')}.`;
+        textEl.textContent = summary;
+        bar.classList.remove('hidden');
+        if (forceToast) {
+          showToast(summary, 'info');
+        }
+      } else if (forceToast) {
+        showToast('Bạn đã hoàn thành các mục nhắc hẹn hiện tại!', 'success');
+      }
+    }
+
+    function dismissReminderBanner() {
+      const bar = document.getElementById('reminderNoticeBar');
+      if (bar) bar.classList.add('hidden');
+    }
+
+    function openMobileAppGuideModal() {
+      const modal = document.getElementById('mobileAppGuideModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMobileAppGuideModal() {
+      const modal = document.getElementById('mobileAppGuideModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 3. CẤU HÌNH API, ĐỒNG BỘ & TRẠNG THÁI ỨNG DỤNG
+    // =========================================================================
+    function isApiConfigured() {
+      return typeof APPS_SCRIPT_API_URL === 'string' &&
+        /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec(?:\?.*)?$/.test(APPS_SCRIPT_API_URL.trim());
+    }
+
+    function toggleAdminPasswordVisibility() {
+      const input = document.getElementById('adminPassword');
+      const openIcon = document.getElementById('eyeOpenIcon');
+      const closedIcon = document.getElementById('eyeClosedIcon');
+      if (!input) return;
+
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (openIcon && closedIcon) {
+        openIcon.classList.toggle('hidden', isHidden);
+        closedIcon.classList.toggle('hidden', !isHidden);
+      }
+    }
+
+    function resetAdminPasswordInputState() {
+      const input = document.getElementById('adminPassword');
+      const openIcon = document.getElementById('eyeOpenIcon');
+      const closedIcon = document.getElementById('eyeClosedIcon');
+      if (input) {
+        input.value = '';
+        input.type = 'password';
+      }
+      if (openIcon && closedIcon) {
+        openIcon.classList.remove('hidden');
+        closedIcon.classList.add('hidden');
+      }
+    }
+
+    function handleAdminSwitch() {
+      if (isAdmin) {
+        logoutAdmin();
+      } else {
+        resetAdminPasswordInputState();
+        const modal = document.getElementById('adminLoginModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => document.getElementById('adminPassword')?.focus(), 100);
+      }
+    }
 
     const INITIAL_EMPTY_STATE = {
       totalMembers: 20,
       driveFolderId: DEFAULT_FOLDER_ID,
+      lastSyncedAt: null,
       documents: [],
       polls: [],
       tasks: [],
@@ -531,28 +962,72 @@
     let selectedDocId = appState.documents[0]?.id || null;
     let docFilterYear = 'all';
     let docFilterMonth = 'all';
-    let statsFilterSource = 'all';
-    let statsSearchKeyword = '';
 
-    function isApiConfigured() {
-      return Boolean(APPS_SCRIPT_API_URL) && !APPS_SCRIPT_API_URL.includes('THAY_MA_CUA_BAN');
+    function getAccountSessionKey() {
+      if (isAdmin) return 'admin';
+      const name = (currentUser?.name || '').trim().toLowerCase();
+      return name ? `member:${name}` : '';
     }
 
-    function updateDiagnosticBanner(show, reasonText = '') {
-      const banner = document.getElementById('apiDiagnosticBanner');
-      const reasonEl = document.getElementById('apiDiagnosticReason');
-      const linkEl = document.getElementById('directExecTestLink');
-      if (!banner) return;
-
-      if (show) {
-        banner.classList.remove('hidden');
-        if (reasonText && reasonEl) reasonEl.textContent = reasonText;
-        if (linkEl && isApiConfigured()) {
-          linkEl.href = buildApiUrlWithCacheBust('healthCheck=1');
-        }
-      } else {
-        banner.classList.add('hidden');
+    function hasSyncedOnceThisSession() {
+      const key = getAccountSessionKey();
+      if (!key) return false;
+      try {
+        return sessionStorage.getItem(SESSION_SYNCED_ACCOUNT_KEY) === key;
+      } catch (_) {
+        return false;
       }
+    }
+
+    function markSyncedOnceThisSession() {
+      const key = getAccountSessionKey();
+      if (!key) return;
+      try {
+        sessionStorage.setItem(SESSION_SYNCED_ACCOUNT_KEY, key);
+      } catch (_) {}
+    }
+
+    function clearSessionSyncFlag() {
+      try {
+        sessionStorage.removeItem(SESSION_SYNCED_ACCOUNT_KEY);
+      } catch (_) {}
+    }
+
+    function mergeServerStateWithLocalCache(serverData) {
+      const existingDocsMap = new Map((appState.documents || []).map(d => [String(d.id), d]));
+      appState.documents = (serverData.documents || []).map(sDoc => {
+        const localDoc = existingDocsMap.get(String(sDoc.id));
+        if (!localDoc) return sDoc;
+        return {
+          ...localDoc,
+          ...sDoc,
+          fullContent: (sDoc.fullContent && String(sDoc.fullContent).trim()) ? sDoc.fullContent : (localDoc.fullContent || ''),
+          acknowledgements: Array.isArray(sDoc.acknowledgements) ? sDoc.acknowledgements : (localDoc.acknowledgements || [])
+        };
+      });
+
+      const existingPollsMap = new Map((appState.polls || []).map(p => [String(p.id), p]));
+      appState.polls = (serverData.polls || []).map(sPoll => {
+        const localPoll = existingPollsMap.get(String(sPoll.id));
+        return localPoll ? { ...localPoll, ...sPoll } : sPoll;
+      });
+
+      const existingTasksMap = new Map((appState.tasks || []).map(t => [String(t.id), t]));
+      appState.tasks = (serverData.tasks || []).map(sTask => {
+        const localTask = existingTasksMap.get(String(sTask.id));
+        if (!localTask) return sTask;
+        return {
+          ...localTask,
+          ...sTask,
+          reminderAt: sTask.reminderAt || localTask.reminderAt || ''
+        };
+      });
+
+      const existingAnnMap = new Map((appState.announcements || []).map(a => [String(a.id), a]));
+      appState.announcements = (serverData.announcements || []).map(sAnn => {
+        const localAnn = existingAnnMap.get(String(sAnn.id));
+        return localAnn ? { ...localAnn, ...sAnn } : sAnn;
+      });
     }
 
     function getTotalMembers() {
@@ -573,11 +1048,9 @@
         if (isAdmin) {
           editIcon.classList.remove('hidden');
           badgeBtn.classList.add('cursor-pointer', 'hover:border-indigo-400', 'hover:shadow-sm');
-          badgeBtn.title = 'Bấm để điều chỉnh tổng số thành viên';
         } else {
           editIcon.classList.add('hidden');
           badgeBtn.classList.remove('cursor-pointer', 'hover:border-indigo-400', 'hover:shadow-sm');
-          badgeBtn.title = 'Tổng số thành viên Chi bộ BMBSBBCG';
         }
       }
     }
@@ -598,8 +1071,7 @@
     }
 
     function handleTotalMembersClick() {
-      if (!isAdmin) return;
-      openTotalMembersModal();
+      if (isAdmin) openTotalMembersModal();
     }
 
     function openTotalMembersModal() {
@@ -643,6 +1115,7 @@
           return {
             totalMembers: parseInt(parsed.totalMembers, 10) || 20,
             driveFolderId: parsed.driveFolderId || DEFAULT_FOLDER_ID,
+            lastSyncedAt: parsed.lastSyncedAt || null,
             documents: parsed.documents || [],
             polls: parsed.polls || [],
             tasks: parsed.tasks || [],
@@ -670,7 +1143,6 @@
       return `${APPS_SCRIPT_API_URL}${sep}${extraParams ? extraParams + '&' : ''}_t=${Date.now()}`;
     }
 
-    // Giao thức JSONP khi trình duyệt chặn CORS redirect của Google Apps Script
     function fetchJsonp(url) {
       return new Promise((resolve, reject) => {
         const cbName = '__cb_chibo_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
@@ -681,16 +1153,12 @@
           if (settled) return;
           settled = true;
           cleanup();
-          reject(new Error('Hết thời gian chờ phản hồi từ Google Apps Script. Hãy kiểm tra quyền truy cập "Bất kỳ ai (Anyone)" và phiên bản triển khai mới nhất.'));
+          reject(new Error('Hết thời gian chờ phản hồi từ Google Apps Script.'));
         }, 12000);
 
         function cleanup() {
           clearTimeout(timeoutId);
-          try {
-            delete window[cbName];
-          } catch (_) {
-            window[cbName] = undefined;
-          }
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
           if (script.parentNode) script.parentNode.removeChild(script);
         }
 
@@ -698,18 +1166,15 @@
           if (settled) return;
           settled = true;
           cleanup();
-          if (data && typeof data === 'object') {
-            resolve(data);
-          } else {
-            reject(new Error('Dữ liệu JSONP trả về không hợp lệ.'));
-          }
+          if (data && typeof data === 'object') resolve(data);
+          else reject(new Error('Dữ liệu JSONP trả về không hợp lệ.'));
         };
 
         script.onerror = function () {
           if (settled) return;
           settled = true;
           cleanup();
-          reject(new Error('Không tải được script từ Google Apps Script. Hãy kiểm tra quyền truy cập "Bất kỳ ai (Anyone)".'));
+          reject(new Error('Không tải được script từ Google Apps Script.'));
         };
 
         const sep = url.includes('?') ? '&' : '?';
@@ -721,25 +1186,15 @@
     async function requestAppsScriptGet(paramsString = '') {
       const url = buildApiUrlWithCacheBust(paramsString);
       try {
-        const res = await fetch(url, {
-          method: 'GET',
-          redirect: 'follow'
-        });
-        if (!res.ok) {
-          throw new Error('Máy chủ Apps Script trả về mã HTTP ' + res.status);
-        }
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const text = await res.text();
         try {
           return JSON.parse(text);
         } catch (_parseErr) {
           const match = text.match(/^[a-zA-Z0-9_$.]+\(([\s\S]*)\);?\s*$/);
-          if (match && match[1]) {
-            return JSON.parse(match[1]);
-          }
-          if (/<!doctype html>|<html/i.test(text) && /accounts\.google\.com|Sign in/i.test(text)) {
-            throw new Error('Google Apps Script đang yêu cầu đăng nhập tài khoản. Hãy đặt quyền truy cập thành "Bất kỳ ai (Anyone)".');
-          }
-          throw new Error('Nội dung phản hồi từ Apps Script không phải JSON hợp lệ.');
+          if (match && match[1]) return JSON.parse(match[1]);
+          throw new Error('Phản hồi không phải JSON hợp lệ.');
         }
       } catch (_fetchErr) {
         return await fetchJsonp(url);
@@ -754,7 +1209,7 @@
 
       if (isSyncingData) return false;
       isSyncingData = true;
-      setSyncStatus('Đang kết nối & đồng bộ trực tiếp với Google Apps Script...', 'loading');
+      setSyncStatus('Đang cập nhật dữ liệu mới nhất (1 lần cho phiên đăng nhập)...', 'loading');
 
       try {
         const forceDriveScan = Boolean(options.forceDriveScan);
@@ -766,8 +1221,6 @@
         const json = await requestAppsScriptGet(params.join('&'));
 
         if (json && json.status === 'ok' && json.data) {
-          updateDiagnosticBanner(false);
-
           if (json.data.totalMembers) {
             appState.totalMembers = parseInt(json.data.totalMembers, 10) || appState.totalMembers;
           }
@@ -776,53 +1229,31 @@
             driveFolderInputVal = json.data.driveFolderId;
             localStorage.setItem('chibo_drive_folder_id', json.data.driveFolderId);
           }
-          appState.documents = json.data.documents || [];
-          appState.polls = json.data.polls || [];
-          appState.tasks = json.data.tasks || [];
-          appState.announcements = json.data.announcements || [];
 
-          if (!selectedDocId && appState.documents[0]) {
-            selectedDocId = appState.documents[0].id;
-          } else if (selectedDocId && !appState.documents.some(d => d.id === selectedDocId)) {
-            selectedDocId = appState.documents[0]?.id || null;
-          }
+          mergeServerStateWithLocalCache(json.data);
 
-          saveAppState();
-          renderActiveTab();
+          if (!selectedDocId && appState.documents[0]) selectedDocId = appState.documents[0].id;
+          else if (selectedDocId && !appState.documents.some(d => d.id === selectedDocId)) selectedDocId = appState.documents[0]?.id || null;
 
           const now = new Date();
           const timeNow = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+          appState.lastSyncedAt = timeNow;
 
-          if (json.driveSyncInfo && json.driveSyncInfo.error) {
-            setSyncStatus(`Lỗi quyền thư mục Drive: ${json.driveSyncInfo.error}`, 'error');
-            if (showFeedback) showToast(json.driveSyncInfo.error, 'error');
-          } else {
-            const folderLabel = json.driveSyncInfo?.folderName ? ` • Thư mục: ${json.driveSyncInfo.folderName}` : '';
-            setSyncStatus(`Đã kết nối Apps Script • ${appState.documents.length} văn bản (${timeNow})${folderLabel}`, 'ok');
-            if (showFeedback) {
-              const addedText = typeof json.driveSyncInfo?.synced === 'number'
-                ? ` (thêm mới ${json.driveSyncInfo.synced} tệp từ Drive)`
-                : '';
-              showToast(`Đã đồng bộ trực tiếp ${appState.documents.length} văn bản từ Apps Script${addedText}!`);
-            }
-          }
+          saveAppState();
+          markSyncedOnceThisSession();
+          renderActiveTab();
+          checkDueAppointmentsAndNotifications();
+
+          setSyncStatus(`Đã cập nhật 1 lần cho phiên đăng nhập • ${appState.documents.length} văn bản (${timeNow})`, 'ok');
+          if (showFeedback) showToast(`Đã đồng bộ ${appState.documents.length} văn bản!`);
           return true;
         }
 
-        const errDetail = json?.message ? ` (${json.message})` : '';
-        setSyncStatus(`Apps Script phản hồi lỗi${errDetail}`, 'error');
-        updateDiagnosticBanner(true, `Apps Script phản hồi lỗi${errDetail}. Hãy kiểm tra quyền truy cập "Bất kỳ ai (Anyone)".`);
-        if (showFeedback) {
-          showToast(`Không đồng bộ được từ Apps Script${errDetail}. Hãy kiểm tra lại bản Deploy /exec.`, 'error');
-        }
+        setSyncStatus('Không thể đọc dữ liệu mới từ hệ thống', 'error');
         return false;
       } catch (err) {
-        const msg = err && err.message ? err.message : 'Lỗi kết nối Apps Script';
-        setSyncStatus(`Lỗi kết nối Apps Script: ${msg}`, 'error');
-        updateDiagnosticBanner(true, `Lỗi kết nối Apps Script: ${msg}`);
-        if (showFeedback) {
-          showToast(`Không kết nối được Apps Script: ${msg}`, 'error');
-        }
+        setSyncStatus('Lỗi kết nối — đang hiển thị dữ liệu đã lưu trên máy', 'error');
+        if (showFeedback) showToast('Không thể cập nhật mới, vui lòng kiểm tra kết nối mạng.', 'warning');
         return false;
       } finally {
         isSyncingData = false;
@@ -845,7 +1276,6 @@
         return true;
       } catch (err) {
         console.error('Lỗi đồng bộ Google Sheets:', err);
-        setSyncStatus('Lỗi gửi dữ liệu lên Google Apps Script', 'error');
         return false;
       }
     }
@@ -854,19 +1284,13 @@
       try {
         const raw = localStorage.getItem(USER_KEY);
         if (raw) return JSON.parse(raw);
-      } catch (e) {
-        console.error('Lỗi đọc thông tin thành viên:', e);
-      }
+      } catch (e) {}
       return null;
     }
 
     function saveCurrentUser(userObj) {
       currentUser = userObj;
-      try {
-        localStorage.setItem(USER_KEY, JSON.stringify(userObj));
-      } catch (e) {
-        console.error('Lỗi lưu thông tin thành viên:', e);
-      }
+      try { localStorage.setItem(USER_KEY, JSON.stringify(userObj)); } catch (e) {}
       updateUserUI();
     }
 
@@ -906,7 +1330,7 @@
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(-6px)';
         setTimeout(() => toast.remove(), 300);
-      }, 4200);
+      }, 3800);
     }
 
     function updateUserUI() {
@@ -941,7 +1365,7 @@
 
     function closeMemberModal() {
       if (!currentUser || !currentUser.name) {
-        showToast('Vui lòng nhập Họ và tên để tiếp tục sử dụng hệ thống.', 'warning');
+        showToast('Vui lòng nhập Họ và tên để tiếp tục sử dụng ứng dụng.', 'warning');
         return;
       }
       const modal = document.getElementById('memberModal');
@@ -953,59 +1377,21 @@
       e.preventDefault();
       const name = document.getElementById('inputMemberName').value.trim();
       if (!name) return;
+      const isDifferentUser = !currentUser || (currentUser.name || '').trim().toLowerCase() !== name.toLowerCase();
       saveCurrentUser({ name });
       const modal = document.getElementById('memberModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-      showToast(`Xin chào ${name}! Đang đồng bộ tài liệu và dữ liệu mới nhất...`);
       updateAllBadges();
       renderActiveTab();
-      await syncFromGoogleSheets(false, { forceDriveScan: true, folderId: driveFolderInputVal || DEFAULT_FOLDER_ID });
-    }
 
-    // =========================================================================
-    // 2. QUẢN TRỊ VIÊN & TÍNH NĂNG ẨN / HIỆN MẬT KHẨU ADMIN
-    // =========================================================================
-    function resetAdminPasswordInputState() {
-      const passInput = document.getElementById('adminPassword');
-      const eyeOpen = document.getElementById('eyeOpenIcon');
-      const eyeClosed = document.getElementById('eyeClosedIcon');
-      if (passInput) {
-        passInput.type = 'password';
-        passInput.value = '';
-      }
-      if (eyeOpen) eyeOpen.classList.remove('hidden');
-      if (eyeClosed) eyeClosed.classList.add('hidden');
-    }
-
-    function toggleAdminPasswordVisibility() {
-      const passInput = document.getElementById('adminPassword');
-      const eyeOpen = document.getElementById('eyeOpenIcon');
-      const eyeClosed = document.getElementById('eyeClosedIcon');
-      if (!passInput) return;
-
-      const isCurrentlyHidden = passInput.type === 'password';
-      if (isCurrentlyHidden) {
-        passInput.type = 'text';
-        if (eyeOpen) eyeOpen.classList.add('hidden');
-        if (eyeClosed) eyeClosed.classList.remove('hidden');
+      if (isDifferentUser || !hasSyncedOnceThisSession()) {
+        clearSessionSyncFlag();
+        showToast(`Xin chào ${name}! Đang cập nhật dữ liệu mới nhất (1 lần cho phiên đăng nhập)...`);
+        await syncFromGoogleSheets(false, { forceDriveScan: false, folderId: driveFolderInputVal || DEFAULT_FOLDER_ID });
       } else {
-        passInput.type = 'password';
-        if (eyeOpen) eyeOpen.classList.remove('hidden');
-        if (eyeClosed) eyeClosed.classList.add('hidden');
-      }
-      passInput.focus();
-    }
-
-    function handleAdminSwitch() {
-      if (isAdmin) {
-        logoutAdmin();
-      } else {
-        resetAdminPasswordInputState();
-        const modal = document.getElementById('adminLoginModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        setTimeout(() => document.getElementById('adminPassword')?.focus(), 100);
+        setSyncStatus(`Đang dùng dữ liệu đã lưu trên máy (${appState.documents.length} văn bản)`, 'ok');
+        checkDueAppointmentsAndNotifications();
       }
     }
 
@@ -1032,23 +1418,17 @@
         submitBtn.textContent = 'Đang xác thực...';
       }
 
-      let authorized = false;
-      let usedRemoteVerify = false;
+      const localPass = getStoredAdminPassword();
+      let authorized = pass === localPass;
 
-      if (isApiConfigured()) {
+      if (!authorized && isApiConfigured()) {
         try {
           const data = await requestAppsScriptGet('verifyAdmin=1&password=' + encodeURIComponent(pass));
-          if (data && typeof data.valid === 'boolean') {
-            authorized = data.valid;
-            usedRemoteVerify = true;
+          if (data && typeof data.valid === 'boolean' && data.valid) {
+            authorized = true;
+            setStoredAdminPassword(pass);
           }
-        } catch (err) {
-          console.warn('Xác thực qua Apps Script gặp lỗi:', err);
-        }
-      }
-
-      if (!usedRemoteVerify) {
-        authorized = pass === 'admin123';
+        } catch (_err) {}
       }
 
       if (submitBtn) {
@@ -1061,7 +1441,11 @@
         closeAdminLoginModal();
         updateAdminUI();
         renderActiveTab();
-        await syncFromGoogleSheets(false, { forceDriveScan: true, folderId: driveFolderInputVal || DEFAULT_FOLDER_ID });
+        if (!hasSyncedOnceThisSession()) {
+          await syncFromGoogleSheets(false, { forceDriveScan: false, folderId: driveFolderInputVal || DEFAULT_FOLDER_ID });
+        } else {
+          setSyncStatus(`Chế độ Quản trị • Dùng dữ liệu đã lưu trên máy (${appState.documents.length} văn bản)`, 'ok');
+        }
         showToast('Đã chuyển sang chế độ Quản trị viên Chi bộ BMBSBBCG!', 'info');
       } else {
         showToast('Mật khẩu quản trị chưa chính xác.', 'error');
@@ -1081,9 +1465,11 @@
       const label = document.getElementById('adminToggleLabel');
       const btn = document.getElementById('adminToggleBtn');
       const modePill = document.getElementById('modePill');
+      const changePassBtn = document.getElementById('changePasswordNavBtn');
 
       if (isAdmin) {
         banner.classList.remove('hidden');
+        if (changePassBtn) changePassBtn.classList.remove('hidden');
         label.textContent = 'Chuyển về giao diện Thành viên';
         btn.classList.remove('bg-white/10');
         btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700', 'border-emerald-400');
@@ -1091,6 +1477,7 @@
         modePill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0';
       } else {
         banner.classList.add('hidden');
+        if (changePassBtn) changePassBtn.classList.add('hidden');
         label.textContent = 'Đăng nhập Quản trị viên';
         btn.classList.add('bg-white/10');
         btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700', 'border-emerald-400');
@@ -1100,9 +1487,6 @@
       updateTotalMembersUI();
     }
 
-    // =========================================================================
-    // 3. ĐIỀU HƯỚNG TAB & CẬP NHẬT HUY HIỆU (BADGES)
-    // =========================================================================
     function getTotalCollectedCommentsCount() {
       const pollComments = appState.polls.reduce((sum, p) => sum + (p.comments?.length || 0), 0);
       const taskNotes = appState.tasks.reduce((sum, t) => sum + (t.notes?.length || 0), 0);
@@ -1159,6 +1543,16 @@
         activeBtn.classList.add('bg-gradient-to-r', 'from-sky-500', 'to-indigo-500', 'text-white', 'shadow-lg', 'shadow-sky-500/25');
       }
 
+      document.querySelectorAll('.mnav-item').forEach(el => {
+        el.classList.remove('text-indigo-700', 'bg-indigo-50');
+        el.classList.add('text-slate-600');
+      });
+      const activeMobileNav = document.getElementById(`mnav-${tab}`);
+      if (activeMobileNav) {
+        activeMobileNav.classList.remove('text-slate-600');
+        activeMobileNav.classList.add('text-indigo-700', 'bg-indigo-50');
+      }
+
       const meta = {
         docs: {
           title: 'Quán triệt văn bản - Chi bộ BMBSBBCG',
@@ -1166,19 +1560,19 @@
         },
         polls: {
           title: 'Lấy ý kiến & Bỏ phiếu',
-          subtitle: '3 hình thức bỏ phiếu trực quan & đóng góp ý kiến (Quản trị viên xem được chi tiết từng thành viên)'
+          subtitle: '3 hình thức bỏ phiếu trực quan & đóng góp ý kiến'
         },
         stats: {
           title: 'Thống kê & Biểu đồ tổng hợp',
-          subtitle: 'Biểu đồ trực quan kết quả bỏ phiếu, tiến độ quán triệt và tổng hợp toàn bộ ý kiến đóng góp'
+          subtitle: 'Biểu đồ trực quan kết quả bỏ phiếu, tiến độ quán triệt và ý kiến đóng góp'
         },
         tasks: {
-          title: 'Ghi chú & Nhắc việc làm',
-          subtitle: 'Theo dõi các đầu việc quan trọng, hạn chót hoàn thành và trao đổi ghi chú'
+          title: 'Nhắc hẹn & Việc làm',
+          subtitle: 'Đặt lịch nhắc hẹn theo giờ, theo dõi công việc và ghi chú tiến độ'
         },
         announcements: {
-          title: 'Thông báo nội bộ',
-          subtitle: 'Bảng tin điều hành và thông báo ghim của Chi bộ BMBSBBCG'
+          title: 'Thông báo điện thoại',
+          subtitle: 'Bảng tin điều hành & thông báo gửi tới điện thoại thành viên'
         }
       };
 
@@ -1186,7 +1580,6 @@
       document.getElementById('pageSubtitle').textContent = meta[tab].subtitle;
 
       renderActiveTab();
-      syncFromGoogleSheets(false);
     }
 
     function renderActiveTab() {
@@ -1198,9 +1591,6 @@
       else if (activeTab === 'announcements') renderAnnouncementsTab(container);
     }
 
-    // =========================================================================
-    // 4. CHỨC NĂNG 1: QUÁN TRIỆT VĂN BẢN (PDF GOOGLE DRIVE + THÁNG/NĂM)
-    // =========================================================================
     function extractGoogleDriveId(url) {
       if (!url) return null;
       const matchD = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
@@ -1216,79 +1606,56 @@
     async function handleSyncDriveFolder() {
       const rawInput = document.getElementById('driveFolderInput')?.value.trim() || DEFAULT_FOLDER_ID;
       const folderId = extractGoogleDriveId(rawInput) || rawInput;
-      if (!folderId) {
-        showToast('Vui lòng nhập Link hoặc ID thư mục Google Drive.', 'warning');
-        return;
-      }
+      if (!folderId) return showToast('Vui lòng nhập Link hoặc ID thư mục Google Drive.', 'warning');
       driveFolderInputVal = folderId;
       appState.driveFolderId = folderId;
       localStorage.setItem('chibo_drive_folder_id', folderId);
       saveAppState();
-
-      showToast('Đang kết nối và quét tệp từ thư mục Google Drive...', 'info');
       await syncFromGoogleSheets(true, { forceDriveScan: true, folderId });
     }
 
     function getGoogleDrivePreviewUrl(url) {
       if (!url) return '';
-      if (url.includes('docs.google.com/document/d/')) {
-        return url.replace(/\/(edit|view).*$/, '/preview');
-      }
+      if (url.includes('docs.google.com/document/d/')) return url.replace(/\/(edit|view).*$/, '/preview');
       const fileId = extractGoogleDriveId(url);
-      if (fileId) {
-        return `https://drive.google.com/file/d/${fileId}/preview`;
-      }
+      if (fileId) return `https://drive.google.com/file/d/${fileId}/preview`;
       return url;
     }
 
     function getDocMonthYear(doc) {
-      if (doc.month && doc.year) {
-        return { month: String(doc.month).padStart(2, '0'), year: String(doc.year) };
-      }
+      if (doc.month && doc.year) return { month: String(doc.month).padStart(2, '0'), year: String(doc.year) };
       const parts = (doc.issuedDate || '').split('/');
-      if (parts.length === 3) {
-        return { month: parts[1].padStart(2, '0'), year: parts[2] };
-      }
+      if (parts.length === 3) return { month: parts[1].padStart(2, '0'), year: parts[2] };
       return { month: '12', year: '2026' };
     }
 
     function changeDocFilterYear(val) {
       docFilterYear = val;
       const filtered = getFilteredDocuments();
-      if (filtered.length > 0 && !filtered.some(d => d.id === selectedDocId)) {
-        selectedDocId = filtered[0].id;
-      } else if (filtered.length === 0) {
-        selectedDocId = null;
-      }
+      if (filtered.length > 0 && !filtered.some(d => d.id === selectedDocId)) selectedDocId = filtered[0].id;
+      else if (filtered.length === 0) selectedDocId = null;
       renderDocsTab(document.getElementById('mainContent'));
     }
 
     function changeDocFilterMonth(val) {
       docFilterMonth = val;
       const filtered = getFilteredDocuments();
-      if (filtered.length > 0 && !filtered.some(d => d.id === selectedDocId)) {
-        selectedDocId = filtered[0].id;
-      } else if (filtered.length === 0) {
-        selectedDocId = null;
-      }
+      if (filtered.length > 0 && !filtered.some(d => d.id === selectedDocId)) selectedDocId = filtered[0].id;
+      else if (filtered.length === 0) selectedDocId = null;
       renderDocsTab(document.getElementById('mainContent'));
     }
 
     function resetDocFilters() {
       docFilterYear = 'all';
       docFilterMonth = 'all';
-      if (appState.documents.length > 0) {
-        selectedDocId = appState.documents[0].id;
-      }
+      if (appState.documents.length > 0) selectedDocId = appState.documents[0].id;
       renderDocsTab(document.getElementById('mainContent'));
     }
 
     function getFilteredDocuments() {
       return appState.documents.filter(doc => {
         const { month, year } = getDocMonthYear(doc);
-        const matchYear = docFilterYear === 'all' || year === docFilterYear;
-        const matchMonth = docFilterMonth === 'all' || month === docFilterMonth;
-        return matchYear && matchMonth;
+        return (docFilterYear === 'all' || year === docFilterYear) && (docFilterMonth === 'all' || month === docFilterMonth);
       });
     }
 
@@ -1297,23 +1664,13 @@
       const userName = currentUser?.name || '';
       const allDocs = appState.documents;
       const filteredDocs = getFilteredDocuments();
+      const availableYears = Array.from(new Set(allDocs.map(d => getDocMonthYear(d).year))).sort((a, b) => b.localeCompare(a));
 
-      const availableYears = Array.from(
-        new Set(allDocs.map(d => getDocMonthYear(d).year))
-      ).sort((a, b) => b.localeCompare(a));
-
-      if (!selectedDocId && filteredDocs.length > 0) {
-        selectedDocId = filteredDocs[0].id;
-      }
-
+      if (!selectedDocId && filteredDocs.length > 0) selectedDocId = filteredDocs[0].id;
       const activeDoc = filteredDocs.find(d => d.id === selectedDocId) || filteredDocs[0] || null;
-      if (activeDoc && activeDoc.id !== selectedDocId) {
-        selectedDocId = activeDoc.id;
-      }
+      if (activeDoc && activeDoc.id !== selectedDocId) selectedDocId = activeDoc.id;
 
-      const isAcked = activeDoc
-        ? activeDoc.acknowledgements.some(a => a.name.toLowerCase() === userName.toLowerCase())
-        : false;
+      const isAcked = activeDoc ? activeDoc.acknowledgements.some(a => a.name.toLowerCase() === userName.toLowerCase()) : false;
 
       const adminToolbarHtml = isAdmin ? `
         <div class="mb-5 p-4 rounded-2xl bg-white border border-emerald-200 shadow-xs space-y-3">
@@ -1323,17 +1680,20 @@
               <span class="text-sm font-semibold text-slate-800">Kết nối thư mục Google Drive & Cấu hình Chi bộ</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openChangePasswordModal()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs sm:text-sm font-semibold transition">
+                🔑 Đổi mật khẩu
+              </button>
               <button onclick="openTotalMembersModal()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-semibold transition">
                 Tổng số: ${totalMembers} (Chỉnh sửa)
               </button>
               <button onclick="openDocFormModal(null)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-                + Thêm văn bản thủ công
+                + Thêm văn bản
               </button>
             </div>
           </div>
           <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
             <input type="text" id="driveFolderInput" value="${driveFolderInputVal}"
-              placeholder="Dán Link thư mục Drive (https://drive.google.com/drive/folders/...) hoặc Folder ID..."
+              placeholder="Dán Link thư mục Drive hoặc Folder ID..."
               class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
             <button onclick="handleSyncDriveFolder()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
               🔄 Đồng bộ từ thư mục Drive
@@ -1346,13 +1706,7 @@
       filteredDocs.forEach(doc => {
         const { month, year } = getDocMonthYear(doc);
         const key = `${year}-${month}`;
-        if (!groupedMap.has(key)) {
-          groupedMap.set(key, {
-            key,
-            label: `Tháng ${month}/${year}`,
-            items: []
-          });
-        }
+        if (!groupedMap.has(key)) groupedMap.set(key, { key, label: `Tháng ${month}/${year}`, items: [] });
         groupedMap.get(key).items.push(doc);
       });
 
@@ -1362,15 +1716,8 @@
         ? sortedGroups.map(group => `
             <div class="space-y-2">
               <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-indigo-50/90 border border-indigo-100">
-                <span class="text-xs font-bold text-indigo-800 flex items-center gap-1.5">
-                  <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  ${group.label}
-                </span>
-                <span class="text-[11px] font-semibold text-indigo-600 bg-white px-2 py-0.5 rounded-md border border-indigo-100">
-                  ${group.items.length} văn bản
-                </span>
+                <span class="text-xs font-bold text-indigo-800">${group.label}</span>
+                <span class="text-[11px] font-semibold text-indigo-600 bg-white px-2 py-0.5 rounded-md border border-indigo-100">${group.items.length} văn bản</span>
               </div>
               <div class="space-y-2">
                 ${group.items.map(doc => {
@@ -1378,23 +1725,15 @@
                   const isSelected = activeDoc && doc.id === activeDoc.id;
                   return `
                     <button onclick="selectDocument('${doc.id}')" class="w-full text-left p-3.5 rounded-xl border transition-all ${
-                      isSelected
-                        ? 'bg-gradient-to-r from-sky-50 to-indigo-50 border-indigo-400 shadow-xs'
-                        : 'bg-white border-slate-200 hover:border-sky-300 hover:bg-sky-50/30'
+                      isSelected ? 'bg-gradient-to-r from-sky-50 to-indigo-50 border-indigo-400 shadow-xs' : 'bg-white border-slate-200 hover:border-sky-300'
                     }">
                       <div class="flex items-center justify-between gap-2 mb-1">
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${
-                          isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'
-                        }">${doc.code || 'VĂN BẢN'}</span>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                          done
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-800'
-                        }">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${doc.code || 'VĂN BẢN'}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                           ${done ? '✓ Đã xác nhận' : 'Chưa xác nhận'}
                         </span>
                       </div>
-                      <p class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">${doc.title}</p>
+                      <p class="text-sm font-bold text-slate-900 line-clamp-2">${doc.title}</p>
                       <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2">
                         <span>Ngày: ${doc.issuedDate || '—'}</span>
                         <span>${doc.acknowledgements.length}/${totalMembers} đã quán triệt</span>
@@ -1407,14 +1746,9 @@
           `).join('')
         : `<div class="p-6 rounded-2xl bg-white border border-slate-200 text-center space-y-2.5">
             <p class="text-sm text-slate-500">Không có văn bản nào trong kỳ đã chọn hoặc đang chờ đồng bộ.</p>
-            <div class="flex items-center justify-center gap-3">
-              ${(docFilterYear !== 'all' || docFilterMonth !== 'all')
-                ? `<button onclick="resetDocFilters()" class="text-xs font-semibold text-indigo-600 hover:underline">Xem tất cả văn bản</button>`
-                : ''}
-              <button onclick="manualRefreshAllData()" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-xs font-semibold hover:bg-sky-100">
-                🔄 Tải lại tài liệu
-              </button>
-            </div>
+            <button onclick="manualRefreshAllData()" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-xs font-semibold hover:bg-sky-100">
+              🔄 Tải lại tài liệu
+            </button>
           </div>`;
 
       let viewerHtml = '';
@@ -1432,116 +1766,62 @@
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-100 text-violet-800">Tháng ${month}/${year}</span>
                   <span class="text-xs text-slate-500">Ban hành: ${activeDoc.issuedDate || '—'}</span>
                 </div>
-                ${
-                  isAdmin
-                    ? `<div class="flex items-center gap-2">
-                        <button onclick="openDocFormModal('${activeDoc.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">
-                          Sửa / Thay đổi
-                        </button>
-                        <button onclick="deleteDocument('${activeDoc.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
-                          Xóa
-                        </button>
-                      </div>`
-                    : ''
-                }
+                ${isAdmin ? `
+                  <div class="flex items-center gap-2">
+                    <button onclick="openDocFormModal('${activeDoc.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">Sửa</button>
+                    <button onclick="deleteDocument('${activeDoc.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">Xóa</button>
+                  </div>
+                ` : ''}
               </div>
-
-              <h3 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">${activeDoc.title}</h3>
-
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900">${activeDoc.title}</h3>
               <div class="mt-4 p-3.5 rounded-xl bg-white border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex-1 space-y-1.5">
                   <div class="flex items-center justify-between text-xs">
-                    <span class="font-semibold text-slate-700">Tiến độ quán triệt của Chi bộ BMBSBBCG</span>
-                    <span class="font-bold text-emerald-700">${activeDoc.acknowledgements.length}/${totalMembers} thành viên (${ackPercent}%)</span>
+                    <span class="font-semibold text-slate-700">Tiến độ quán triệt</span>
+                    <span class="font-bold text-emerald-700">${activeDoc.acknowledgements.length}/${totalMembers} (${ackPercent}%)</span>
                   </div>
                   <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full transition-all duration-500" style="width: ${ackPercent}%"></div>
+                    <div class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full" style="width: ${ackPercent}%"></div>
                   </div>
                 </div>
-                <button onclick="openAckListModal('${activeDoc.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 shrink-0 transition">
-                  Danh sách đã xác nhận (${activeDoc.acknowledgements.length})
+                <button onclick="openAckListModal('${activeDoc.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 shrink-0">
+                  Danh sách (${activeDoc.acknowledgements.length})
                 </button>
               </div>
             </div>
 
-            <div class="px-5 sm:px-6 py-3 bg-sky-50/60 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-2 text-sky-900 font-medium truncate">
-                <svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                </svg>
-                <span class="truncate">Nguồn PDF Google Drive: ${activeDoc.driveUrl}</span>
-              </div>
-              <div class="flex items-center gap-3 shrink-0">
-                <button type="button" onclick="togglePdfFrameHeight()" class="font-semibold text-sky-700 hover:text-sky-900 underline">
-                  Phóng to / Thu gọn khung PDF
-                </button>
-                <a href="${activeDoc.driveUrl}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:text-indigo-800 underline">
-                  Mở tab mới ↗
-                </a>
-              </div>
+            <div class="px-5 sm:px-6 py-3 bg-sky-50/60 border-b border-sky-100 flex items-center justify-between gap-2 text-xs">
+              <span class="truncate text-sky-900 font-medium">Nguồn PDF: ${activeDoc.driveUrl}</span>
+              <a href="${activeDoc.driveUrl}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:text-indigo-800 underline shrink-0">Mở tab mới ↗</a>
             </div>
 
             <div class="p-3 sm:p-5 bg-slate-100/80">
               <div class="pdf-paper rounded-2xl overflow-hidden border border-slate-300/80 bg-white">
-                <div class="px-4 py-2.5 bg-slate-800 text-white flex items-center justify-between text-xs">
-                  <span class="font-semibold flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    Bản PDF trực tiếp từ Google Drive
-                  </span>
-                  <span class="text-slate-300">Cuộn trực tiếp để đọc toàn bộ tài liệu</span>
-                </div>
-                <iframe id="drivePdfViewerFrame" src="${previewUrl}" allow="autoplay" class="w-full h-[68vh] min-h-[540px] border-0 bg-slate-50 transition-all duration-300" title="Tài liệu PDF Google Drive"></iframe>
+                <iframe src="${previewUrl}" allow="autoplay" class="w-full h-[65vh] min-h-[480px] border-0 bg-slate-50" title="Tài liệu PDF"></iframe>
               </div>
-
-              ${
-                activeDoc.fullContent && activeDoc.fullContent.trim()
-                  ? `<div class="mt-4 bg-white rounded-2xl p-5 border border-slate-200/80">
-                      <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">Ghi chú / Nội dung kèm theo</p>
-                      <div class="text-slate-700 text-sm leading-relaxed whitespace-pre-line">${activeDoc.fullContent}</div>
-                    </div>`
-                  : ''
-              }
             </div>
 
             <div class="p-5 sm:p-6 bg-white border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <p class="text-sm font-bold text-slate-900">Xác nhận đã quán triệt văn bản</p>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  ${isAcked ? 'Bạn đã hoàn tất xác nhận quán triệt văn bản này.' : 'Bấm nút bên cạnh để ghi nhận hoàn thành quán triệt tài liệu.'}
-                </p>
+                <p class="text-xs text-slate-500 mt-0.5">${isAcked ? 'Bạn đã xác nhận quán triệt văn bản này.' : 'Bấm nút bên cạnh để xác nhận hoàn thành quán triệt.'}</p>
               </div>
-              ${
-                isAcked
-                  ? `<span class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 text-sm font-bold shrink-0">
-                      ✓ Đã xác nhận quán triệt
-                    </span>`
-                  : `<button onclick="confirmAcknowledge('${activeDoc.id}')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-bold shadow-md shadow-emerald-500/25 transition shrink-0">
-                      ✓ Xác nhận đã quán triệt
-                    </button>`
+              ${isAcked
+                ? `<span class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 text-sm font-bold shrink-0">✓ Đã xác nhận quán triệt</span>`
+                : `<button onclick="confirmAcknowledge('${activeDoc.id}')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-bold shadow-md shrink-0">✓ Xác nhận đã quán triệt</button>`
               }
             </div>
           </div>
         `;
       } else {
-        viewerHtml = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-            <p class="text-sm font-semibold text-slate-700">Chưa có văn bản quán triệt nào hiển thị trên hệ thống.</p>
-            <p class="text-xs text-slate-500">Nếu vừa có văn bản mới được đưa lên Drive, hãy bấm nút cập nhật bên dưới.</p>
-            <button onclick="manualRefreshAllData()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
-              🔄 Cập nhật tài liệu ngay
-            </button>
-          </div>
-        `;
+        viewerHtml = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3"><p class="text-sm font-semibold text-slate-700">Chưa có văn bản nào hiển thị.</p><button onclick="manualRefreshAllData()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">🔄 Tải lại tài liệu</button></div>`;
       }
 
       const monthOptionsHtml = Array.from({ length: 12 }, (_, idx) => {
         const m = String(idx + 1).padStart(2, '0');
         return `<option value="${m}" ${docFilterMonth === m ? 'selected' : ''}>Tháng ${m}</option>`;
       }).join('');
-
-      const yearOptionsHtml = availableYears.map(y =>
-        `<option value="${y}" ${docFilterYear === y ? 'selected' : ''}>Năm ${y}</option>`
-      ).join('');
+      const yearOptionsHtml = availableYears.map(y => `<option value="${y}" ${docFilterYear === y ? 'selected' : ''}>Năm ${y}</option>`).join('');
 
       container.innerHTML = `
         ${adminToolbarHtml}
@@ -1550,24 +1830,19 @@
             <div class="p-3.5 rounded-2xl bg-white border border-sky-100 shadow-2xs space-y-2.5">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-slate-800">Phân loại văn bản (${filteredDocs.length}/${allDocs.length})</h3>
-                ${(docFilterYear !== 'all' || docFilterMonth !== 'all')
-                  ? `<button onclick="resetDocFilters()" class="text-[11px] font-semibold text-indigo-600 hover:underline">Đặt lại</button>`
-                  : `<span class="text-[11px] text-slate-400">Theo tháng/năm</span>`}
+                ${(docFilterYear !== 'all' || docFilterMonth !== 'all') ? `<button onclick="resetDocFilters()" class="text-[11px] font-semibold text-indigo-600 hover:underline">Đặt lại</button>` : ''}
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <select onchange="changeDocFilterMonth(this.value)" aria-label="Lọc theo tháng"
-                  class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
-                  <option value="all" ${docFilterMonth === 'all' ? 'selected' : ''}>Tất cả tháng</option>
+                <select onchange="changeDocFilterMonth(this.value)" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+                  <option value="all">Tất cả tháng</option>
                   ${monthOptionsHtml}
                 </select>
-                <select onchange="changeDocFilterYear(this.value)" aria-label="Lọc theo năm"
-                  class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
-                  <option value="all" ${docFilterYear === 'all' ? 'selected' : ''}>Tất cả năm</option>
+                <select onchange="changeDocFilterYear(this.value)" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+                  <option value="all">Tất cả năm</option>
                   ${yearOptionsHtml}
                 </select>
               </div>
             </div>
-
             <div class="space-y-4">${docListHtml}</div>
           </div>
           <div class="lg:col-span-8">${viewerHtml}</div>
@@ -1575,47 +1850,15 @@
       `;
     }
 
-    function selectDocument(docId) {
-      selectedDocId = docId;
-      renderDocsTab(document.getElementById('mainContent'));
-    }
-
-    function togglePdfFrameHeight() {
-      const frame = document.getElementById('drivePdfViewerFrame');
-      if (!frame) return;
-      if (frame.classList.contains('h-[88vh]')) {
-        frame.classList.remove('h-[88vh]');
-        frame.classList.add('h-[68vh]');
-      } else {
-        frame.classList.remove('h-[68vh]');
-        frame.classList.add('h-[88vh]');
-      }
-    }
+    function selectDocument(docId) { selectedDocId = docId; renderDocsTab(document.getElementById('mainContent')); }
 
     async function confirmAcknowledge(docId) {
-      if (!currentUser || !currentUser.name) {
-        openMemberModal(true);
-        return;
-      }
+      if (!currentUser || !currentUser.name) return openMemberModal(true);
       const doc = appState.documents.find(d => d.id === docId);
-      if (!doc) return;
-
-      const exists = doc.acknowledgements.some(
-        a => a.name.toLowerCase() === currentUser.name.toLowerCase()
-      );
-      if (exists) {
-        showToast('Bạn đã xác nhận quán triệt văn bản này trước đó.', 'info');
-        return;
-      }
-
+      if (!doc || doc.acknowledgements.some(a => a.name.toLowerCase() === currentUser.name.toLowerCase())) return;
       const now = new Date();
       const timeStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      doc.acknowledgements.push({
-        name: currentUser.name,
-        time: timeStr
-      });
-
+      doc.acknowledgements.push({ name: currentUser.name, time: timeStr });
       saveAppState();
       await pushToGoogleSheets('CONFIRM_ACK', { docId, name: currentUser.name, time: timeStr });
       renderDocsTab(document.getElementById('mainContent'));
@@ -1624,51 +1867,38 @@
 
     function openDocFormModal(docId = null) {
       const modal = document.getElementById('docFormModal');
-      const titleEl = document.getElementById('docModalTitle');
-      const editIdInput = document.getElementById('editDocId');
-      const docTitleInput = document.getElementById('docTitle');
-      const docMonthInput = document.getElementById('docMonth');
-      const docYearInput = document.getElementById('docYear');
-      const docIssuedDateInput = document.getElementById('docIssuedDate');
-      const driveUrlInput = document.getElementById('docDriveUrl');
-      const fullContentInput = document.getElementById('docFullContent');
-
       if (docId) {
         const doc = appState.documents.find(d => d.id === docId);
         if (!doc) return;
         const { month, year } = getDocMonthYear(doc);
-        titleEl.textContent = 'Cập nhật / Thay đổi văn bản quán triệt';
-        editIdInput.value = doc.id;
-        docTitleInput.value = doc.title;
-        docMonthInput.value = month;
-        docYearInput.value = year;
-        docIssuedDateInput.value = doc.issuedDate || '';
-        driveUrlInput.value = doc.driveUrl;
-        fullContentInput.value = doc.fullContent;
+        document.getElementById('docModalTitle').textContent = 'Cập nhật văn bản';
+        document.getElementById('editDocId').value = doc.id;
+        document.getElementById('docTitle').value = doc.title;
+        document.getElementById('docMonth').value = month;
+        document.getElementById('docYear').value = year;
+        document.getElementById('docIssuedDate').value = doc.issuedDate || '';
+        document.getElementById('docDriveUrl').value = doc.driveUrl;
+        document.getElementById('docFullContent').value = doc.fullContent || '';
       } else {
         const now = new Date();
         const curMonth = String(now.getMonth() + 1).padStart(2, '0');
         const curYear = String(now.getFullYear());
-        const curDateStr = `${String(now.getDate()).padStart(2, '0')}/${curMonth}/${curYear}`;
-
-        titleEl.textContent = 'Thêm văn bản quán triệt mới';
-        editIdInput.value = '';
-        docTitleInput.value = '';
-        docMonthInput.value = curMonth;
-        docYearInput.value = ['2025', '2026', '2027'].includes(curYear) ? curYear : '2026';
-        docIssuedDateInput.value = curDateStr;
-        driveUrlInput.value = 'https://drive.google.com/file/d/';
-        fullContentInput.value = '';
+        document.getElementById('docModalTitle').textContent = 'Thêm văn bản quán triệt mới';
+        document.getElementById('editDocId').value = '';
+        document.getElementById('docTitle').value = '';
+        document.getElementById('docMonth').value = curMonth;
+        document.getElementById('docYear').value = ['2025', '2026', '2027'].includes(curYear) ? curYear : '2026';
+        document.getElementById('docIssuedDate').value = `${String(now.getDate()).padStart(2, '0')}/${curMonth}/${curYear}`;
+        document.getElementById('docDriveUrl').value = 'https://drive.google.com/file/d/';
+        document.getElementById('docFullContent').value = '';
       }
-
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
     function closeDocFormModal() {
-      const modal = document.getElementById('docFormModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      document.getElementById('docFormModal').classList.add('hidden');
+      document.getElementById('docFormModal').classList.remove('flex');
     }
 
     async function saveDocumentForm(e) {
@@ -1677,94 +1907,55 @@
       const title = document.getElementById('docTitle').value.trim();
       const month = document.getElementById('docMonth').value;
       const year = document.getElementById('docYear').value;
-      const issuedDateInput = document.getElementById('docIssuedDate').value.trim();
+      const issuedDate = document.getElementById('docIssuedDate').value.trim() || `01/${month}/${year}`;
       const driveUrl = document.getElementById('docDriveUrl').value.trim();
       const fullContent = document.getElementById('docFullContent').value.trim();
-
-      const now = new Date();
-      const defaultDateStr = `${String(now.getDate()).padStart(2, '0')}/${month}/${year}`;
-      const issuedDate = issuedDateInput || defaultDateStr;
 
       if (editId) {
         const doc = appState.documents.find(d => d.id === editId);
         if (doc) {
-          doc.title = title;
-          doc.month = month;
-          doc.year = year;
-          doc.issuedDate = issuedDate;
-          doc.driveUrl = driveUrl;
-          doc.fullContent = fullContent;
+          Object.assign(doc, { title, month, year, issuedDate, driveUrl, fullContent });
           saveAppState();
           await pushToGoogleSheets('SAVE_DOCUMENT', doc);
-          showToast('Đã cập nhật văn bản thành công!');
+          showToast('Đã cập nhật văn bản!');
         }
       } else {
-        const newDoc = {
-          id: 'doc-' + Date.now(),
-          title,
-          code: 'VB-' + String(appState.documents.length + 1).padStart(2, '0'),
-          month,
-          year,
-          issuedDate,
-          driveUrl,
-          fullContent,
-          acknowledgements: []
-        };
+        const newDoc = { id: 'doc-' + Date.now(), title, code: 'VB-' + String(appState.documents.length + 1).padStart(2, '0'), month, year, issuedDate, driveUrl, fullContent, acknowledgements: [] };
         appState.documents.unshift(newDoc);
         selectedDocId = newDoc.id;
         saveAppState();
         await pushToGoogleSheets('SAVE_DOCUMENT', newDoc);
-        showToast(`Đã thêm văn bản mới vào Tháng ${month}/${year}!`);
+        showToast('Đã thêm văn bản mới!');
       }
-
       closeDocFormModal();
       renderDocsTab(document.getElementById('mainContent'));
     }
 
     async function deleteDocument(docId) {
       appState.documents = appState.documents.filter(d => d.id !== docId);
-      if (selectedDocId === docId) {
-        selectedDocId = appState.documents[0]?.id || null;
-      }
+      if (selectedDocId === docId) selectedDocId = appState.documents[0]?.id || null;
       saveAppState();
       await pushToGoogleSheets('DELETE_DOCUMENT', { id: docId });
       renderDocsTab(document.getElementById('mainContent'));
-      showToast('Đã xóa văn bản khỏi danh sách.', 'info');
+      showToast('Đã xóa văn bản.', 'info');
     }
 
     function openAckListModal(docId) {
       const doc = appState.documents.find(d => d.id === docId);
       if (!doc) return;
       document.getElementById('ackModalDocTitle').textContent = doc.title;
-      const body = document.getElementById('ackModalBody');
-
-      if (!doc.acknowledgements.length) {
-        body.innerHTML = `<p class="text-sm text-slate-500 py-6 text-center">Chưa có thành viên nào xác nhận quán triệt văn bản này.</p>`;
-      } else {
-        body.innerHTML = doc.acknowledgements.map((item, idx) => `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-            <p class="text-sm font-semibold text-slate-900">${idx + 1}. ${item.name}</p>
-            <span class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
-              ${item.time}
-            </span>
-          </div>
-        `).join('');
-      }
-
-      const modal = document.getElementById('ackListModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      document.getElementById('ackModalBody').innerHTML = doc.acknowledgements.length
+        ? doc.acknowledgements.map((item, i) => `<div class="p-3 rounded-xl bg-slate-50 border flex justify-between"><span class="text-sm font-semibold">${i + 1}. ${item.name}</span><span class="text-xs text-emerald-700">${item.time}</span></div>`).join('')
+        : `<p class="text-sm text-slate-500 py-6 text-center">Chưa có thành viên nào xác nhận.</p>`;
+      document.getElementById('ackListModal').classList.remove('hidden');
+      document.getElementById('ackListModal').classList.add('flex');
     }
 
     function closeAckListModal() {
-      const modal = document.getElementById('ackListModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      document.getElementById('ackListModal').classList.add('hidden');
+      document.getElementById('ackListModal').classList.remove('flex');
     }
 
-    // =========================================================================
-    // 5. CHỨC NĂNG 2: LẤY Ý KIẾN & BỎ PHIẾU (3 HÌNH THỨC + CHI TIẾT ADMIN)
-    // =========================================================================
     function getPollTypeLabel(pollType) {
       if (pollType === 'yes_no') return 'Loại 1: Đồng ý / Không đồng ý';
       if (pollType === 'multi_choice') return 'Loại 2: Lựa chọn nhiều phương án';
@@ -1772,42 +1963,21 @@
     }
 
     function openVoterDetailModal(pollId) {
-      if (!isAdmin) {
-        showToast('Chỉ Quản trị viên mới được xem chi tiết phiếu bầu của từng thành viên.', 'warning');
-        return;
-      }
+      if (!isAdmin) return;
       const poll = appState.polls.find(p => p.id === pollId);
       if (!poll) return;
-
       document.getElementById('voterDetailModalTitle').textContent = poll.title;
-      const body = document.getElementById('voterDetailModalBody');
       const details = poll.voterDetails || [];
-
-      if (!details.length) {
-        body.innerHTML = `<p class="text-sm text-slate-500 py-8 text-center">Chưa có dữ liệu phiếu bầu chi tiết của từng thành viên trong đợt này.</p>`;
-      } else {
-        body.innerHTML = details.map((item, idx) => `
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <p class="text-sm font-bold text-slate-900">${idx + 1}. ${item.name}</p>
-              <p class="text-xs sm:text-sm font-semibold text-indigo-700 mt-0.5">Lựa chọn: ${item.choiceSummary}</p>
-            </div>
-            <span class="text-[11px] font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-lg self-start sm:self-center shrink-0">
-              ${item.time || 'Đã ghi nhận'}
-            </span>
-          </div>
-        `).join('');
-      }
-
-      const modal = document.getElementById('voterDetailModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      document.getElementById('voterDetailModalBody').innerHTML = details.length
+        ? details.map((item, idx) => `<div class="p-3.5 rounded-xl bg-slate-50 border flex justify-between gap-2"><div><p class="text-sm font-bold">${idx + 1}. ${item.name}</p><p class="text-xs text-indigo-700 mt-0.5">${item.choiceSummary}</p></div><span class="text-[11px] text-slate-500">${item.time || ''}</span></div>`).join('')
+        : `<p class="text-sm text-slate-500 py-8 text-center">Chưa có phiếu bầu chi tiết.</p>`;
+      document.getElementById('voterDetailModal').classList.remove('hidden');
+      document.getElementById('voterDetailModal').classList.add('flex');
     }
 
     function closeVoterDetailModal() {
-      const modal = document.getElementById('voterDetailModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      document.getElementById('voterDetailModal').classList.add('hidden');
+      document.getElementById('voterDetailModal').classList.remove('flex');
     }
 
     function togglePollFormOptionsField() {
@@ -1815,57 +1985,35 @@
       const wrap = document.getElementById('newPollOptionsWrap');
       const input = document.getElementById('newPollOptions');
       if (!wrap || !input) return;
-      if (type === 'yes_no') {
-        wrap.classList.add('hidden');
-        input.required = false;
-      } else {
-        wrap.classList.remove('hidden');
-        input.required = true;
-      }
+      wrap.classList.toggle('hidden', type === 'yes_no');
+      input.required = type !== 'yes_no';
     }
 
     function renderPollsTab(container) {
       const totalMembers = getTotalMembers();
       const userName = currentUser?.name || '';
-
       const adminCreateHtml = isAdmin ? `
         <div class="mb-6 bg-white rounded-2xl p-5 border border-emerald-200 shadow-xs">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold">ADMIN</span>
-            <h3 class="text-base font-bold text-slate-900">Tạo cuộc lấy ý kiến / bỏ phiếu mới</h3>
-          </div>
+          <h3 class="text-base font-bold text-slate-900 mb-3">Tạo cuộc lấy ý kiến / bỏ phiếu mới</h3>
           <form onsubmit="createNewPoll(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Hình thức bỏ phiếu</label>
-              <select id="newPollType" onchange="togglePollFormOptionsField()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+              <select id="newPollType" onchange="togglePollFormOptionsField()" class="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white">
                 <option value="yes_no">1. Đồng ý / Không đồng ý</option>
                 <option value="multi_choice">2. Lựa chọn nhiều phương án</option>
                 <option value="per_option">3. Đồng ý / Không đồng ý theo từng phương án</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Hạn chót</label>
-              <input type="text" id="newPollDeadline" placeholder="VD: 25/12/2026" value="25/12/2026"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <input type="text" id="newPollDeadline" value="25/12/2026" class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             </div>
             <div class="md:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nội dung / Tiêu đề bỏ phiếu <span class="text-rose-500">*</span></label>
-              <input type="text" id="newPollTitle" required placeholder="Nhập nội dung cần lấy ý kiến hoặc biểu quyết..."
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-            </div>
-            <div class="md:col-span-2">
-              <input type="text" id="newPollDesc" placeholder="Mô tả thêm (tùy chọn)..."
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <input type="text" id="newPollTitle" required placeholder="Nội dung cần lấy ý kiến..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             </div>
             <div id="newPollOptionsWrap" class="md:col-span-2 hidden">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Danh sách phương án (cách nhau bởi dấu chấm phẩy <code class="bg-slate-100 px-1 rounded">;</code>)</label>
-              <input type="text" id="newPollOptions" placeholder="VD: Phương án 1; Phương án 2; Phương án 3"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <input type="text" id="newPollOptions" placeholder="Phương án 1; Phương án 2; Phương án 3" class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
             </div>
             <div class="md:col-span-2 flex justify-end">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
-                + Mở đợt bỏ phiếu
-              </button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Mở đợt bỏ phiếu</button>
             </div>
           </form>
         </div>
@@ -1874,238 +2022,64 @@
       const pollsHtml = appState.polls.length ? appState.polls.map(poll => {
         const hasVoted = poll.participants.some(n => n.toLowerCase() === userName.toLowerCase());
         let votingBodyHtml = '';
-        let totalSummaryText = '';
-
         if (poll.pollType === 'yes_no') {
-          const agree = poll.yesNoVotes?.agree || 0;
-          const disagree = poll.yesNoVotes?.disagree || 0;
-          const total = agree + disagree;
-          const agreePct = total > 0 ? Math.round((agree / total) * 100) : 0;
-          const disagreePct = total > 0 ? Math.round((disagree / total) * 100) : 0;
-          totalSummaryText = `Tổng lượt biểu quyết: ${total}/${totalMembers}`;
-
+          const a = poll.yesNoVotes?.agree || 0;
+          const d = poll.yesNoVotes?.disagree || 0;
+          const t = a + d;
+          const aPct = t > 0 ? Math.round((a / t) * 100) : 0;
+          const dPct = t > 0 ? Math.round((d / t) * 100) : 0;
           votingBodyHtml = `
-            <div class="space-y-3">
-              ${!hasVoted && poll.isOpen ? `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 cursor-pointer transition">
-                    <input type="radio" name="yn_${poll.id}" value="agree" class="w-4 h-4 text-emerald-600" />
-                    <span class="text-sm font-semibold text-slate-900">Đồng ý</span>
-                  </label>
-                  <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 cursor-pointer transition">
-                    <input type="radio" name="yn_${poll.id}" value="disagree" class="w-4 h-4 text-rose-600" />
-                    <span class="text-sm font-semibold text-slate-900">Không đồng ý</span>
-                  </label>
-                </div>
-              ` : ''}
-
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                <div>
-                  <div class="flex justify-between text-xs font-bold mb-1">
-                    <span class="text-emerald-700">Đồng ý</span>
-                    <span class="text-emerald-700">${agree} phiếu (${agreePct}%)</span>
-                  </div>
-                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: ${agreePct}%"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-xs font-bold mb-1">
-                    <span class="text-rose-700">Không đồng ý</span>
-                    <span class="text-rose-700">${disagree} phiếu (${disagreePct}%)</span>
-                  </div>
-                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-rose-600 rounded-full transition-all duration-500" style="width: ${disagreePct}%"></div>
-                  </div>
-                </div>
-              </div>
+            ${!hasVoted && poll.isOpen ? `<div class="grid grid-cols-2 gap-3 mb-3"><label class="flex items-center gap-2 p-3 rounded-xl border cursor-pointer"><input type="radio" name="yn_${poll.id}" value="agree" /><span>Đồng ý</span></label><label class="flex items-center gap-2 p-3 rounded-xl border cursor-pointer"><input type="radio" name="yn_${poll.id}" value="disagree" /><span>Không đồng ý</span></label></div>` : ''}
+            <div class="p-3 rounded-xl bg-slate-50 border text-xs space-y-2">
+              <div class="flex justify-between font-bold text-emerald-700"><span>Đồng ý</span><span>${a} (${aPct}%)</span></div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-600" style="width:${aPct}%"></div></div>
+              <div class="flex justify-between font-bold text-rose-600"><span>Không đồng ý</span><span>${d} (${dPct}%)</span></div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-rose-600" style="width:${dPct}%"></div></div>
             </div>
           `;
         } else if (poll.pollType === 'multi_choice') {
-          const totalSelections = poll.options.reduce((s, o) => s + (o.votes || 0), 0);
-          totalSummaryText = `Đã ghi nhận: ${poll.participants.length}/${totalMembers} người tham gia (${totalSelections} lượt chọn)`;
-
-          votingBodyHtml = `
-            <div class="space-y-2.5">
-              ${poll.options.map(opt => {
-                const pct = poll.participants.length > 0 ? Math.round(((opt.votes || 0) / poll.participants.length) * 100) : 0;
-                return `
-                  <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
-                    <div class="flex items-start justify-between gap-3 mb-2">
-                      <label class="flex items-start gap-2.5 ${!hasVoted && poll.isOpen ? 'cursor-pointer' : 'cursor-default'}">
-                        ${!hasVoted && poll.isOpen
-                          ? `<input type="checkbox" name="mc_${poll.id}" value="${opt.id}" class="mt-1 w-4 h-4 rounded text-indigo-600" />`
-                          : `<span class="mt-0.5 w-4 h-4 rounded bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0">✓</span>`
-                        }
-                        <span class="text-sm font-medium text-slate-900">${opt.text}</span>
-                      </label>
-                      <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg shrink-0">
-                        ${opt.votes || 0} chọn (${pct}%)
-                      </span>
-                    </div>
-                    <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
-                      <div class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `;
+          votingBodyHtml = poll.options.map(opt => {
+            const pct = poll.participants.length > 0 ? Math.round(((opt.votes || 0) / poll.participants.length) * 100) : 0;
+            return `<div class="p-3 rounded-xl border mb-2"><div class="flex justify-between text-sm mb-1"><label class="flex items-center gap-2">${!hasVoted && poll.isOpen ? `<input type="checkbox" name="mc_${poll.id}" value="${opt.id}" />` : ''}<span>${opt.text}</span></label><span class="text-xs font-bold text-indigo-700">${opt.votes || 0} (${pct}%)</span></div><div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-indigo-600" style="width:${pct}%"></div></div></div>`;
+          }).join('');
         } else {
-          totalSummaryText = `Đã ghi nhận: ${poll.participants.length}/${totalMembers} người tham gia`;
-
-          votingBodyHtml = `
-            <div class="space-y-3">
-              ${poll.options.map(opt => {
-                const stats = poll.perOptionVotes?.[opt.id] || { agree: 0, disagree: 0 };
-                const rowTotal = stats.agree + stats.disagree;
-                const agreePct = rowTotal > 0 ? Math.round((stats.agree / rowTotal) * 100) : 0;
-                return `
-                  <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5">
-                    <p class="text-sm font-semibold text-slate-900">${opt.text}</p>
-                    ${!hasVoted && poll.isOpen ? `
-                      <div class="flex flex-wrap items-center gap-4 text-xs font-semibold">
-                        <label class="inline-flex items-center gap-1.5 text-emerald-700 cursor-pointer">
-                          <input type="radio" name="po_${poll.id}_${opt.id}" value="agree" class="w-4 h-4 text-emerald-600" />
-                          <span>Đồng ý</span>
-                        </label>
-                        <label class="inline-flex items-center gap-1.5 text-rose-700 cursor-pointer">
-                          <input type="radio" name="po_${poll.id}_${opt.id}" value="disagree" class="w-4 h-4 text-rose-600" />
-                          <span>Không đồng ý</span>
-                        </label>
-                      </div>
-                    ` : ''}
-                    <div class="flex items-center justify-between text-xs pt-1">
-                      <span class="text-emerald-700 font-semibold">Đồng ý: ${stats.agree}</span>
-                      <span class="text-slate-500 font-medium">Tỷ lệ đồng ý: ${agreePct}%</span>
-                      <span class="text-rose-700 font-semibold">Không đồng ý: ${stats.disagree}</span>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `;
+          votingBodyHtml = poll.options.map(opt => {
+            const s = poll.perOptionVotes?.[opt.id] || { agree: 0, disagree: 0 };
+            return `<div class="p-3 rounded-xl border bg-slate-50 mb-2"><p class="text-sm font-semibold mb-1.5">${opt.text}</p>${!hasVoted && poll.isOpen ? `<div class="flex gap-4 text-xs mb-1.5"><label class="flex items-center gap-1 text-emerald-700"><input type="radio" name="po_${poll.id}_${opt.id}" value="agree" />Đồng ý</label><label class="flex items-center gap-1 text-rose-700"><input type="radio" name="po_${poll.id}_${opt.id}" value="disagree" />Không đồng ý</label></div>` : ''}<div class="text-xs flex justify-between"><span class="text-emerald-700 font-bold">Đồng ý: ${s.agree}</span><span class="text-rose-600 font-bold">Không đồng ý: ${s.disagree}</span></div></div>`;
+          }).join('');
         }
 
-        const commentsHtml = poll.comments.length
-          ? poll.comments.map(c => `
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <span class="font-semibold text-slate-800">${c.author}</span>
-                  <span class="text-[11px] text-slate-400">${c.time}</span>
-                </div>
-                <p class="text-slate-600 leading-relaxed">${c.text}</p>
-              </div>
-            `).join('')
-          : `<p class="text-xs text-slate-400 italic">Chưa có ý kiến đóng góp bằng văn bản.</p>`;
+        const commentsHtml = poll.comments.length ? poll.comments.map(c => `<div class="p-3 rounded-xl bg-slate-50 border text-xs"><div class="flex justify-between font-semibold mb-1"><span>${c.author}</span><span class="text-slate-400">${c.time}</span></div><p class="text-slate-600">${c.text}</p></div>`).join('') : `<p class="text-xs text-slate-400 italic">Chưa có ý kiến đóng góp.</p>`;
 
         return `
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden mb-6">
-            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="bg-white rounded-2xl border shadow-xs overflow-hidden mb-6">
+            <div class="p-5 border-b flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                    poll.isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'
-                  }">
-                    ${poll.isOpen ? '● Đang mở' : '■ Đã đóng'}
-                  </span>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200">
-                    ${getPollTypeLabel(poll.pollType)}
-                  </span>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    🔒 Ẩn danh người bỏ phiếu
-                  </span>
-                  <span class="text-xs text-slate-500">Hạn: ${poll.deadline}</span>
-                </div>
-                <h3 class="text-base sm:text-lg font-bold text-slate-900">${poll.title}</h3>
-                ${poll.description ? `<p class="text-xs sm:text-sm text-slate-500 mt-1">${poll.description}</p>` : ''}
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${getPollTypeLabel(poll.pollType)}</span>
+                <h3 class="text-base font-bold text-slate-900 mt-1">${poll.title}</h3>
               </div>
-
-              ${
-                isAdmin
-                  ? `<div class="flex flex-wrap items-center gap-2 shrink-0">
-                      <button onclick="openVoterDetailModal('${poll.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
-                        👁 Xem phiếu từng thành viên
-                      </button>
-                      <button onclick="togglePollStatus('${poll.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 hover:bg-slate-50 text-slate-700">
-                        ${poll.isOpen ? 'Đóng bỏ phiếu' : 'Mở lại'}
-                      </button>
-                      <button onclick="deletePoll('${poll.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
-                        Xóa
-                      </button>
-                    </div>`
-                  : ''
-              }
+              ${isAdmin ? `<div class="flex gap-2"><button onclick="openVoterDetailModal('${poll.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">👁 Chi tiết phiếu</button><button onclick="deletePoll('${poll.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700">Xóa</button></div>` : ''}
             </div>
-
-            <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div class="lg:col-span-7 space-y-3">
-                <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
-                  <span>${totalSummaryText}</span>
-                  <span>Kết quả công khai</span>
-                </div>
-
+            <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-7">
                 ${votingBodyHtml}
-
-                ${
-                  !hasVoted && poll.isOpen
-                    ? `<div class="pt-3 space-y-3">
-                        <div>
-                          <label class="block text-xs font-semibold text-slate-700 mb-1">Ý kiến đóng góp kèm theo (Tùy chọn)</label>
-                          <textarea id="comment_${poll.id}" rows="2" placeholder="Nhập ý kiến đóng góp của bạn..."
-                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
-                        </div>
-                        <button onclick="submitVote('${poll.id}')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-500/20 transition">
-                          Gửi phiếu bầu & Ý kiến
-                        </button>
-                      </div>`
-                    : `<div class="mt-3 p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 text-xs text-emerald-800 flex items-center justify-between gap-2">
-                        <span>${hasVoted ? '✓ Bạn đã gửi phiếu thành công.' : 'Đợt bỏ phiếu đã đóng.'}</span>
-                        <span class="font-semibold shrink-0">${poll.participants.length} người đã bỏ phiếu</span>
-                      </div>`
-                }
+                ${!hasVoted && poll.isOpen ? `<div class="mt-3 space-y-2"><input type="text" id="comment_${poll.id}" placeholder="Ý kiến kèm theo (tùy chọn)..." class="w-full px-3 py-2 rounded-xl border text-sm" /><button onclick="submitVote('${poll.id}')" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Gửi phiếu bầu</button></div>` : `<p class="text-xs text-emerald-700 font-semibold mt-2">Đã tham gia: ${poll.participants.length}/${totalMembers}</p>`}
               </div>
-
-              <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 pt-4 lg:pt-0 lg:pl-6 flex flex-col justify-between">
-                <div>
-                  <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center justify-between">
-                    <span>Ý kiến đóng góp (${poll.comments.length})</span>
-                  </h4>
-                  <div class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
-                    ${commentsHtml}
-                  </div>
-                </div>
-
-                ${
-                  poll.isOpen
-                    ? `<div class="mt-4 pt-3 border-t border-slate-100 flex gap-2">
-                        <input type="text" id="extraComment_${poll.id}" placeholder="Gửi ý kiến đóng góp..."
-                          class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
-                        <button onclick="addExtraComment('${poll.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shrink-0">
-                          Gửi
-                        </button>
-                      </div>`
-                    : ''
-                }
+              <div class="lg:col-span-5 space-y-2">
+                <h4 class="text-sm font-bold">Ý kiến (${poll.comments.length})</h4>
+                <div class="space-y-2 max-h-56 overflow-y-auto">${commentsHtml}</div>
+                ${poll.isOpen ? `<div class="flex gap-2 pt-2"><input type="text" id="extraComment_${poll.id}" placeholder="Gửi ý kiến..." class="flex-1 px-3 py-2 rounded-xl border text-xs" /><button onclick="addExtraComment('${poll.id}')" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Gửi</button></div>` : ''}
               </div>
             </div>
           </div>
         `;
-      }).join('') : `
-        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
-          <p class="text-sm font-semibold text-slate-700">Hiện chưa có cuộc lấy ý kiến hoặc bỏ phiếu nào.</p>
-          <p class="text-xs text-slate-500">Khi Quản trị viên mở đợt bỏ phiếu mới, nội dung sẽ hiển thị tại đây.</p>
-        </div>
-      `;
+      }).join('') : `<div class="bg-white rounded-2xl border p-10 text-center text-sm text-slate-500">Chưa có cuộc bỏ phiếu nào.</div>`;
 
       container.innerHTML = adminCreateHtml + pollsHtml;
     }
 
     async function submitVote(pollId) {
-      if (!currentUser || !currentUser.name) {
-        openMemberModal(true);
-        return;
-      }
+      if (!currentUser || !currentUser.name) return openMemberModal(true);
       const poll = appState.polls.find(p => p.id === pollId);
       if (!poll || !poll.isOpen) return;
 
@@ -2114,189 +2088,92 @@
 
       if (poll.pollType === 'yes_no') {
         const chosen = document.querySelector(`input[name="yn_${pollId}"]:checked`);
-        if (!chosen) {
-          showToast('Vui lòng chọn Đồng ý hoặc Không đồng ý.', 'warning');
-          return;
-        }
+        if (!chosen) return showToast('Vui lòng chọn Đồng ý hoặc Không đồng ý.', 'warning');
         if (!poll.yesNoVotes) poll.yesNoVotes = { agree: 0, disagree: 0 };
         rawPayload = { choice: chosen.value };
-        if (chosen.value === 'agree') {
-          poll.yesNoVotes.agree += 1;
-          choiceSummaryText = 'Đồng ý';
-        } else {
-          poll.yesNoVotes.disagree += 1;
-          choiceSummaryText = 'Không đồng ý';
-        }
+        if (chosen.value === 'agree') { poll.yesNoVotes.agree++; choiceSummaryText = 'Đồng ý'; }
+        else { poll.yesNoVotes.disagree++; choiceSummaryText = 'Không đồng ý'; }
       } else if (poll.pollType === 'multi_choice') {
-        const checkedBoxes = Array.from(document.querySelectorAll(`input[name="mc_${pollId}"]:checked`));
-        if (!checkedBoxes.length) {
-          showToast('Vui lòng chọn ít nhất 1 phương án.', 'warning');
-          return;
-        }
-        const ids = checkedBoxes.map(cb => cb.value);
+        const checked = Array.from(document.querySelectorAll(`input[name="mc_${pollId}"]:checked`));
+        if (!checked.length) return showToast('Vui lòng chọn ít nhất 1 phương án.', 'warning');
+        const ids = checked.map(c => c.value);
         rawPayload = { selectedIds: ids };
-        const selectedLabels = [];
-        poll.options.forEach(opt => {
-          if (ids.includes(opt.id)) {
-            opt.votes = (opt.votes || 0) + 1;
-            selectedLabels.push(opt.text);
-          }
-        });
-        choiceSummaryText = selectedLabels.join('; ');
-      } else if (poll.pollType === 'per_option') {
+        const labels = [];
+        poll.options.forEach(o => { if (ids.includes(o.id)) { o.votes = (o.votes || 0) + 1; labels.push(o.text); } });
+        choiceSummaryText = labels.join('; ');
+      } else {
         if (!poll.perOptionVotes) poll.perOptionVotes = {};
         for (const opt of poll.options) {
-          const r = document.querySelector(`input[name="po_${pollId}_${opt.id}"]:checked`);
-          if (!r) {
-            showToast(`Vui lòng chọn Đồng ý hoặc Không đồng ý cho: "${opt.text}"`, 'warning');
-            return;
+          if (!document.querySelector(`input[name="po_${pollId}_${opt.id}"]:checked`)) {
+            return showToast(`Vui lòng chọn cho: "${opt.text}"`, 'warning');
           }
         }
-        const perLabels = [];
-        const perMap = {};
+        const labels = [];
+        const map = {};
         for (const opt of poll.options) {
-          const r = document.querySelector(`input[name="po_${pollId}_${opt.id}"]:checked`);
-          perMap[opt.id] = r.value;
+          const val = document.querySelector(`input[name="po_${pollId}_${opt.id}"]:checked`).value;
+          map[opt.id] = val;
           if (!poll.perOptionVotes[opt.id]) poll.perOptionVotes[opt.id] = { agree: 0, disagree: 0 };
-          if (r.value === 'agree') {
-            poll.perOptionVotes[opt.id].agree += 1;
-            perLabels.push(`${opt.text}: Đồng ý`);
-          } else {
-            poll.perOptionVotes[opt.id].disagree += 1;
-            perLabels.push(`${opt.text}: Không đồng ý`);
-          }
+          if (val === 'agree') { poll.perOptionVotes[opt.id].agree++; labels.push(`${opt.text}: Đồng ý`); }
+          else { poll.perOptionVotes[opt.id].disagree++; labels.push(`${opt.text}: Không đồng ý`); }
         }
-        rawPayload = { perOption: perMap };
-        choiceSummaryText = perLabels.join(' | ');
+        rawPayload = { perOption: map };
+        choiceSummaryText = labels.join(' | ');
       }
 
       const now = new Date();
       const timeStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      if (!poll.participants.some(n => n.toLowerCase() === currentUser.name.toLowerCase())) {
-        poll.participants.push(currentUser.name);
-      }
-
+      poll.participants.push(currentUser.name);
       if (!poll.voterDetails) poll.voterDetails = [];
-      poll.voterDetails.unshift({
-        name: currentUser.name,
-        choiceSummary: choiceSummaryText,
-        time: timeStr
-      });
+      poll.voterDetails.unshift({ name: currentUser.name, choiceSummary: choiceSummaryText, time: timeStr });
 
-      const commentInput = document.getElementById(`comment_${pollId}`);
-      const commentText = commentInput ? commentInput.value.trim() : '';
-      if (commentText) {
-        poll.comments.unshift({
-          id: 'c-' + Date.now(),
-          author: currentUser.name,
-          text: commentText,
-          time: timeStr
-        });
-      }
+      const commentText = document.getElementById(`comment_${pollId}`)?.value.trim() || '';
+      if (commentText) poll.comments.unshift({ id: 'c-' + Date.now(), author: currentUser.name, text: commentText, time: timeStr });
 
       saveAppState();
-      await pushToGoogleSheets('SUBMIT_VOTE', {
-        pollId,
-        name: currentUser.name,
-        choiceSummary: choiceSummaryText,
-        rawPayload,
-        commentText,
-        time: timeStr
-      });
+      await pushToGoogleSheets('SUBMIT_VOTE', { pollId, name: currentUser.name, choiceSummary: choiceSummaryText, rawPayload, commentText, time: timeStr });
       renderPollsTab(document.getElementById('mainContent'));
       showToast('Đã ghi nhận phiếu bầu của bạn!');
     }
 
     async function addExtraComment(pollId) {
-      if (!currentUser || !currentUser.name) {
-        openMemberModal(true);
-        return;
-      }
+      if (!currentUser || !currentUser.name) return openMemberModal(true);
       const input = document.getElementById(`extraComment_${pollId}`);
       const text = input?.value.trim();
       if (!text) return;
-
       const poll = appState.polls.find(p => p.id === pollId);
       if (!poll) return;
-
       const now = new Date();
       const timeStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      poll.comments.unshift({
-        id: 'c-' + Date.now(),
-        author: currentUser.name,
-        text,
-        time: timeStr
-      });
-
+      poll.comments.unshift({ id: 'c-' + Date.now(), author: currentUser.name, text, time: timeStr });
       saveAppState();
-      await pushToGoogleSheets('ADD_COMMENT', {
-        sourceId: pollId,
-        sourceType: 'poll',
-        author: currentUser.name,
-        text,
-        time: timeStr
-      });
+      await pushToGoogleSheets('ADD_COMMENT', { sourceId: pollId, sourceType: 'poll', author: currentUser.name, text, time: timeStr });
       renderPollsTab(document.getElementById('mainContent'));
-      showToast('Đã thêm ý kiến đóng góp!');
+      showToast('Đã thêm ý kiến!');
     }
 
     async function createNewPoll(e) {
       e.preventDefault();
       const pollType = document.getElementById('newPollType').value;
       const title = document.getElementById('newPollTitle').value.trim();
-      const description = document.getElementById('newPollDesc').value.trim() || getPollTypeLabel(pollType);
       const deadline = document.getElementById('newPollDeadline').value.trim() || '30/12/2026';
-
       let options = [];
       let perOptionVotes = {};
-
       if (pollType !== 'yes_no') {
-        const rawOpts = document.getElementById('newPollOptions').value;
-        const parsed = rawOpts.split(';').map(s => s.trim()).filter(Boolean);
-        if (parsed.length < 2) {
-          showToast('Vui lòng nhập ít nhất 2 phương án cách nhau bằng dấu chấm phẩy (;).', 'warning');
-          return;
-        }
+        const parsed = document.getElementById('newPollOptions').value.split(';').map(s => s.trim()).filter(Boolean);
+        if (parsed.length < 2) return showToast('Nhập ít nhất 2 phương án ngăn cách bởi dấu ;', 'warning');
         options = parsed.map((text, i) => {
           const id = `opt-${Date.now()}-${i}`;
-          if (pollType === 'per_option') {
-            perOptionVotes[id] = { agree: 0, disagree: 0 };
-          }
+          if (pollType === 'per_option') perOptionVotes[id] = { agree: 0, disagree: 0 };
           return { id, text, votes: 0 };
         });
       }
-
-      const newPoll = {
-        id: 'poll-' + Date.now(),
-        pollType,
-        title,
-        description,
-        isOpen: true,
-        deadline,
-        yesNoVotes: { agree: 0, disagree: 0 },
-        options,
-        perOptionVotes,
-        participants: [],
-        voterDetails: [],
-        comments: []
-      };
-
+      const newPoll = { id: 'poll-' + Date.now(), pollType, title, description: getPollTypeLabel(pollType), isOpen: true, deadline, yesNoVotes: { agree: 0, disagree: 0 }, options, perOptionVotes, participants: [], voterDetails: [], comments: [] };
       appState.polls.unshift(newPoll);
       saveAppState();
       await pushToGoogleSheets('CREATE_POLL', newPoll);
       renderPollsTab(document.getElementById('mainContent'));
       showToast('Đã tạo đợt bỏ phiếu mới!');
-    }
-
-    async function togglePollStatus(pollId) {
-      const poll = appState.polls.find(p => p.id === pollId);
-      if (!poll) return;
-      poll.isOpen = !poll.isOpen;
-      saveAppState();
-      await pushToGoogleSheets('TOGGLE_POLL', { id: pollId, isOpen: poll.isOpen });
-      renderPollsTab(document.getElementById('mainContent'));
-      showToast(poll.isOpen ? 'Đã mở lại đợt bỏ phiếu.' : 'Đã đóng đợt bỏ phiếu.', 'info');
     }
 
     async function deletePoll(pollId) {
@@ -2307,539 +2184,120 @@
       showToast('Đã xóa cuộc bỏ phiếu.', 'info');
     }
 
-    // =========================================================================
-    // 6. CHỨC NĂNG 3: THỐNG KÊ, BIỂU ĐỒ SINH ĐỘNG & TỔNG HỢP Ý KIẾN
-    // =========================================================================
-    function buildDonutSvg(agreePct, disagreePct) {
-      const r = 34;
-      const c = 2 * Math.PI * r;
-      const agreeDash = (agreePct / 100) * c;
-      const disagreeDash = (disagreePct / 100) * c;
-      return `
-        <svg class="w-24 h-24 shrink-0 -rotate-90" viewBox="0 0 84 84">
-          <circle cx="42" cy="42" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="11" />
-          <circle cx="42" cy="42" r="${r}" fill="none" stroke="#10b981" stroke-width="11"
-            stroke-dasharray="${agreeDash} ${c}" stroke-linecap="round" />
-          <circle cx="42" cy="42" r="${r}" fill="none" stroke="#f43f5e" stroke-width="11"
-            stroke-dasharray="${disagreeDash} ${c}" stroke-dashoffset="${-agreeDash}" />
-        </svg>
-      `;
-    }
-
     function renderStatsTab(container) {
-      const totalMembers = getTotalMembers();
-      const totalDocs = appState.documents.length;
-      const totalAck = appState.documents.reduce((s, d) => s + d.acknowledgements.length, 0);
-      const totalPolls = appState.polls.length;
-      const allComments = getAllCollectedComments();
-      const filteredComments = filterCommentsList(allComments);
-
-      const docStatsHtml = appState.documents.length ? appState.documents.map(doc => {
-        const count = doc.acknowledgements.length;
-        const pct = Math.min(100, Math.round((count / totalMembers) * 100));
-        return `
-          <div class="p-4 rounded-2xl bg-gradient-to-r from-sky-50/70 to-emerald-50/50 border border-sky-100 space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <p class="text-sm font-bold text-slate-900 line-clamp-2">${doc.title}</p>
-              <span class="text-xs font-bold text-emerald-700 bg-white border border-emerald-200 px-2.5 py-1 rounded-lg shrink-0 shadow-2xs">
-                ${count}/${totalMembers} (${pct}%)
-              </span>
-            </div>
-            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-slate-200/70 p-0.5">
-              <div class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full chart-bar-anim" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('') : `<p class="text-xs text-slate-400 italic py-4 text-center">Chưa có dữ liệu văn bản quán triệt.</p>`;
-
-      const chartPalette = [
-        'from-sky-500 to-blue-600',
-        'from-indigo-500 to-violet-600',
-        'from-emerald-500 to-teal-600',
-        'from-amber-400 to-orange-500'
-      ];
-
-      const pollStatsHtml = appState.polls.length ? appState.polls.map(poll => {
-        const participationPct = Math.min(100, Math.round((poll.participants.length / totalMembers) * 100));
-        let chartVisualHtml = '';
-
-        if (poll.pollType === 'yes_no') {
-          const a = poll.yesNoVotes?.agree || 0;
-          const d = poll.yesNoVotes?.disagree || 0;
-          const total = a + d;
-          const aPct = total > 0 ? Math.round((a / total) * 100) : 0;
-          const dPct = total > 0 ? Math.round((d / total) * 100) : 0;
-
-          chartVisualHtml = `
-            <div class="flex items-center gap-4 pt-1">
-              <div class="relative flex items-center justify-center">
-                ${buildDonutSvg(aPct, dPct)}
-                <span class="absolute text-xs font-extrabold text-slate-800">${aPct}%</span>
-              </div>
-              <div class="flex-1 space-y-2.5 text-xs">
-                <div>
-                  <div class="flex justify-between font-bold text-emerald-700 mb-1">
-                    <span>● Đồng ý</span>
-                    <span>${a} phiếu (${aPct}%)</span>
-                  </div>
-                  <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
-                    <div class="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full chart-bar-anim" style="width: ${aPct}%"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between font-bold text-rose-600 mb-1">
-                    <span>● Không đồng ý</span>
-                    <span>${d} phiếu (${dPct}%)</span>
-                  </div>
-                  <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
-                    <div class="h-full bg-gradient-to-r from-rose-400 to-rose-600 rounded-full chart-bar-anim" style="width: ${dPct}%"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        } else if (poll.pollType === 'multi_choice') {
-          chartVisualHtml = `
-            <div class="space-y-2.5 pt-1">
-              ${poll.options.map((o, idx) => {
-                const pct = poll.participants.length > 0 ? Math.round(((o.votes || 0) / poll.participants.length) * 100) : 0;
-                const grad = chartPalette[idx % chartPalette.length];
-                return `
-                  <div class="text-xs space-y-1">
-                    <div class="flex justify-between gap-2 font-semibold text-slate-800">
-                      <span class="line-clamp-1">${o.text}</span>
-                      <span class="text-indigo-700 font-bold shrink-0">${o.votes || 0} phiếu (${pct}%)</span>
-                    </div>
-                    <div class="w-full h-3 bg-slate-200/80 rounded-full overflow-hidden">
-                      <div class="h-full bg-gradient-to-r ${grad} rounded-full chart-bar-anim" style="width: ${pct}%"></div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `;
-        } else {
-          chartVisualHtml = `
-            <div class="space-y-3 pt-1">
-              ${poll.options.map(o => {
-                const s = poll.perOptionVotes?.[o.id] || { agree: 0, disagree: 0 };
-                const rowTotal = s.agree + s.disagree;
-                const aPct = rowTotal > 0 ? Math.round((s.agree / rowTotal) * 100) : 0;
-                const dPct = rowTotal > 0 ? Math.round((s.disagree / rowTotal) * 100) : 0;
-                return `
-                  <div class="text-xs space-y-1">
-                    <div class="flex justify-between gap-2 font-semibold text-slate-800">
-                      <span class="line-clamp-1">${o.text}</span>
-                      <span class="shrink-0">
-                        <strong class="text-emerald-700">ĐY: ${s.agree} (${aPct}%)</strong> • <strong class="text-rose-600">KĐY: ${s.disagree} (${dPct}%)</strong>
-                      </span>
-                    </div>
-                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden flex">
-                      <div class="h-full bg-emerald-500 transition-all duration-500" style="width: ${aPct}%"></div>
-                      <div class="h-full bg-rose-500 transition-all duration-500" style="width: ${dPct}%"></div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `;
-        }
-
-        return `
-          <div class="p-4 rounded-2xl bg-gradient-to-br from-white to-indigo-50/40 border border-indigo-100 space-y-3 shadow-2xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${getPollTypeLabel(poll.pollType)}</span>
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-slate-600">${poll.participants.length}/${totalMembers} (${participationPct}%)</span>
-                ${
-                  isAdmin
-                    ? `<button onclick="openVoterDetailModal('${poll.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
-                        Chi tiết từng người
-                      </button>`
-                    : ''
-                }
-              </div>
-            </div>
-            <p class="text-sm font-bold text-slate-900">${poll.title}</p>
-            ${chartVisualHtml}
-          </div>
-        `;
-      }).join('') : `<p class="text-xs text-slate-400 italic py-4 text-center">Chưa có dữ liệu bỏ phiếu để thống kê.</p>`;
-
-      const sourceOptionsHtml = [
-        `<option value="all" ${statsFilterSource === 'all' ? 'selected' : ''}>Tất cả nguồn ý kiến (${allComments.length})</option>`,
-        ...appState.polls.map(p => `<option value="${p.id}" ${statsFilterSource === p.id ? 'selected' : ''}>Bỏ phiếu: ${p.title}</option>`),
-        ...appState.tasks.map(t => `<option value="${t.id}" ${statsFilterSource === t.id ? 'selected' : ''}>Nhắc việc: ${t.title}</option>`)
-      ].join('');
-
-      const commentsListHtml = filteredComments.length
-        ? filteredComments.map(c => `
-            <div class="p-3.5 rounded-xl bg-sky-50/50 border border-sky-100 space-y-1.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold text-indigo-700 bg-white border border-indigo-100 px-2.5 py-0.5 rounded-md">${c.sourceLabel}</span>
-                <span class="text-[11px] text-slate-400">${c.time}</span>
-              </div>
-              <p class="text-sm text-slate-800 leading-relaxed">"${c.text}"</p>
-              <p class="text-xs font-semibold text-slate-600">— ${c.author}</p>
-            </div>
-          `).join('')
-        : `<p class="text-sm text-slate-400 italic py-6 text-center">Không tìm thấy ý kiến nào khớp với bộ lọc hiện tại.</p>`;
+      const allComments = [];
+      appState.polls.forEach(p => (p.comments || []).forEach(c => allComments.push({ sourceLabel: `Bỏ phiếu: ${p.title}`, ...c })));
+      appState.tasks.forEach(t => (t.notes || []).forEach(n => allComments.push({ sourceLabel: `Nhắc hẹn: ${t.title}`, ...n })));
 
       container.innerHTML = `
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/20">
-            <p class="text-xs font-semibold text-sky-100">Văn bản quán triệt</p>
-            <p class="text-3xl font-extrabold mt-1">${totalDocs}</p>
-          </div>
-          <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20">
-            <p class="text-xs font-semibold text-emerald-100">Lượt xác nhận văn bản</p>
-            <p class="text-3xl font-extrabold mt-1">${totalAck}</p>
-          </div>
-          <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/20">
-            <p class="text-xs font-semibold text-indigo-100">Đợt bỏ phiếu</p>
-            <p class="text-3xl font-extrabold mt-1">${totalPolls}</p>
-          </div>
-          <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/20">
-            <p class="text-xs font-semibold text-amber-50">Tổng ý kiến & ghi chú</p>
-            <p class="text-3xl font-extrabold mt-1">${allComments.length}</p>
-          </div>
+          <div class="rounded-2xl p-5 bg-sky-600 text-white"><p class="text-xs">Văn bản</p><p class="text-3xl font-extrabold mt-1">${appState.documents.length}</p></div>
+          <div class="rounded-2xl p-5 bg-emerald-600 text-white"><p class="text-xs">Lượt xác nhận</p><p class="text-3xl font-extrabold mt-1">${appState.documents.reduce((s, d) => s + d.acknowledgements.length, 0)}</p></div>
+          <div class="rounded-2xl p-5 bg-indigo-600 text-white"><p class="text-xs">Đợt bỏ phiếu</p><p class="text-3xl font-extrabold mt-1">${appState.polls.length}</p></div>
+          <div class="rounded-2xl p-5 bg-amber-500 text-white"><p class="text-xs">Ý kiến & ghi chú</p><p class="text-3xl font-extrabold mt-1">${allComments.length}</p></div>
         </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <div class="bg-white rounded-2xl p-5 border border-sky-100 shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold text-slate-900">Biểu đồ tiến độ quán triệt văn bản</h3>
-              <span class="text-xs font-semibold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-lg">Tổng số: ${totalMembers}</span>
-            </div>
-            <div class="space-y-3">${docStatsHtml}</div>
-          </div>
-
-          <div class="bg-white rounded-2xl p-5 border border-indigo-100 shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold text-slate-900">Biểu đồ kết quả bỏ phiếu</h3>
-              <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Trực quan</span>
-            </div>
-            <div class="space-y-3">${pollStatsHtml}</div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-sky-100 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-slate-900">Tổng hợp ý kiến đóng góp (${filteredComments.length})</h3>
-              <p class="text-xs text-slate-500">Lọc theo nội dung bỏ phiếu/nhắc việc, tìm từ khóa hoặc sao chép báo cáo</p>
-            </div>
-            <button onclick="copySummaryReport()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-semibold shrink-0 shadow-sm transition">
-              Sao chép báo cáo tổng hợp
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <select id="statsSourceSelect" onchange="changeStatsSource(this.value)"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
-              ${sourceOptionsHtml}
-            </select>
-            <input type="text" id="statsKeywordInput" value="${statsSearchKeyword}" oninput="changeStatsKeyword(this.value)"
-              placeholder="Tìm kiếm theo từ khóa ý kiến hoặc tên người gửi..."
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none" />
-          </div>
-
-          <div class="space-y-3 max-h-96 overflow-y-auto pr-1">
-            ${commentsListHtml}
-          </div>
+        <div class="bg-white rounded-2xl p-5 border space-y-3">
+          <h3 class="text-base font-bold">Tổng hợp ý kiến đóng góp (${allComments.length})</h3>
+          ${allComments.length ? allComments.map(c => `<div class="p-3 rounded-xl bg-slate-50 border text-sm"><span class="text-xs font-bold text-indigo-700">${c.sourceLabel}</span><p class="mt-1">"${c.text}"</p><p class="text-xs text-slate-500 mt-1">— ${c.author} (${c.time})</p></div>`).join('') : `<p class="text-sm text-slate-400 italic">Chưa có ý kiến nào.</p>`}
         </div>
       `;
     }
 
-    function getAllCollectedComments() {
-      const list = [];
-      appState.polls.forEach(p => {
-        (p.comments || []).forEach(c => {
-          list.push({
-            sourceId: p.id,
-            sourceLabel: `Bỏ phiếu: ${p.title}`,
-            author: c.author,
-            text: c.text,
-            time: c.time
-          });
-        });
-      });
-      appState.tasks.forEach(t => {
-        (t.notes || []).forEach(n => {
-          list.push({
-            sourceId: t.id,
-            sourceLabel: `Nhắc việc: ${t.title}`,
-            author: n.author,
-            text: n.text,
-            time: n.time
-          });
-        });
-      });
-      return list;
-    }
-
-    function filterCommentsList(list) {
-      return list.filter(item => {
-        const matchSource = statsFilterSource === 'all' || item.sourceId === statsFilterSource;
-        const kw = statsSearchKeyword.trim().toLowerCase();
-        const matchKw = !kw ||
-          item.text.toLowerCase().includes(kw) ||
-          item.author.toLowerCase().includes(kw) ||
-          item.sourceLabel.toLowerCase().includes(kw);
-        return matchSource && matchKw;
-      });
-    }
-
-    function changeStatsSource(val) {
-      statsFilterSource = val;
-      renderStatsTab(document.getElementById('mainContent'));
-    }
-
-    function changeStatsKeyword(val) {
-      statsSearchKeyword = val;
-      renderStatsTab(document.getElementById('mainContent'));
-      const input = document.getElementById('statsKeywordInput');
-      if (input) {
-        input.focus();
-        input.setSelectionRange(input.value.length, input.value.length);
-      }
-    }
-
-    function copySummaryReport() {
-      const totalMembers = getTotalMembers();
-      const allComments = getAllCollectedComments();
-      const lines = [
-        `BÁO CÁO TỔNG HỢP - CHI BỘ BMBSBBCG (Tổng số: ${totalMembers})`,
-        '========================================',
-        'I. QUÁN TRIỆT VĂN BẢN:'
-      ];
-      appState.documents.forEach((d, i) => {
-        lines.push(`${i + 1}. ${d.title} - Đã xác nhận: ${d.acknowledgements.length}/${totalMembers}`);
-      });
-
-      lines.push('', 'II. KẾT QUẢ BỎ PHIẾU:');
-      appState.polls.forEach((p, i) => {
-        lines.push(`${i + 1}. ${p.title} (${getPollTypeLabel(p.pollType)}) - Tham gia: ${p.participants.length}/${totalMembers}`);
-        if (p.pollType === 'yes_no') {
-          lines.push(`   + Đồng ý: ${p.yesNoVotes?.agree || 0} | Không đồng ý: ${p.yesNoVotes?.disagree || 0}`);
-        } else if (p.pollType === 'multi_choice') {
-          p.options.forEach(o => lines.push(`   + ${o.text}: ${o.votes || 0} lượt chọn`));
-        } else {
-          p.options.forEach(o => {
-            const s = p.perOptionVotes?.[o.id] || { agree: 0, disagree: 0 };
-            lines.push(`   + ${o.text}: Đồng ý ${s.agree} / Không đồng ý ${s.disagree}`);
-          });
-        }
-      });
-
-      lines.push('', `III. Ý KIẾN ĐÓNG GÓP (${allComments.length} ý kiến):`);
-      allComments.forEach((c, i) => {
-        lines.push(`${i + 1}. [${c.sourceLabel}] ${c.author} (${c.time}): ${c.text}`);
-      });
-
-      const reportText = lines.join('\n');
-      const temp = document.createElement('textarea');
-      temp.value = reportText;
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand('copy');
-        showToast('Đã sao chép báo cáo tổng hợp vào bộ nhớ tạm!');
-      } catch (err) {
-        showToast('Không thể sao chép tự động, vui lòng thử lại.', 'error');
-      }
-      document.body.removeChild(temp);
-    }
-
-    // =========================================================================
-    // 7. CHỨC NĂNG 4: GHI CHÚ & NHẮC VIỆC LÀM
-    // =========================================================================
     function renderTasksTab(container) {
       const totalMembers = getTotalMembers();
       const userName = currentUser?.name || '';
-
-      const adminTaskFormHtml = isAdmin ? `
-        <div class="mb-6 bg-white rounded-2xl p-5 border border-emerald-200 shadow-xs">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold">ADMIN</span>
-            <h3 class="text-base font-bold text-slate-900">Thêm đầu việc & nhắc nhở mới</h3>
-          </div>
-          <form onsubmit="addNewTask(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <div class="md:col-span-2">
-              <input type="text" id="taskTitle" required placeholder="Tên đầu việc cần nhắc nhở..."
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-            </div>
+      const adminTaskForm = isAdmin ? `
+        <div class="mb-6 bg-white rounded-2xl p-5 border border-emerald-200">
+          <h3 class="text-base font-bold mb-3">Đặt lịch nhắc hẹn & giao đầu việc mới</h3>
+          <form onsubmit="addNewTask(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input type="text" id="taskTitle" required placeholder="Tên đầu việc / lịch hẹn..." class="md:col-span-2 px-3.5 py-2.5 rounded-xl border text-sm" />
+            <input type="text" id="taskDeadline" required value="10/12/2026" placeholder="Hạn chót (VD: 10/12/2026)" class="px-3.5 py-2.5 rounded-xl border text-sm" />
+            <input type="text" id="taskDetail" required placeholder="Nội dung hướng dẫn..." class="md:col-span-2 px-3.5 py-2.5 rounded-xl border text-sm" />
             <div>
-              <input type="text" id="taskDeadline" required placeholder="Hạn chót (VD: 15/12/2026)" value="15/12/2026"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Giờ nhắc hẹn trên điện thoại (tùy chọn)</label>
+              <input type="datetime-local" id="taskReminderAt" class="w-full px-3 py-2 rounded-xl border text-xs bg-white" />
             </div>
-            <div class="md:col-span-2">
-              <input type="text" id="taskDetail" required placeholder="Nội dung hướng dẫn thực hiện chi tiết..."
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-            </div>
-            <div class="flex gap-2">
-              <select id="taskPriority" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
-                <option value="high">Ưu tiên: Cao / Gấp</option>
-                <option value="medium" selected>Ưu tiên: Bình thường</option>
-              </select>
-              <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shrink-0">
-                + Thêm việc
-              </button>
+            <div class="md:col-span-3 flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">+ Thêm nhắc hẹn & việc làm</button>
             </div>
           </form>
         </div>
       ` : '';
 
-      const tasksHtml = appState.tasks.length ? appState.tasks.map(task => {
-        const isDoneByMe = task.completedBy.some(n => n.toLowerCase() === userName.toLowerCase());
-        const isHigh = task.priority === 'high';
-
-        const notesHtml = task.notes.map(n => `
-          <div class="text-xs bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2 flex items-start justify-between gap-2">
-            <div>
-              <span class="font-semibold text-slate-800">${n.author}:</span>
-              <span class="text-slate-600">${n.text}</span>
-            </div>
-            <span class="text-[10px] text-slate-400 shrink-0">${n.time}</span>
-          </div>
-        `).join('');
-
+      const tasksList = appState.tasks.length ? appState.tasks.map(task => {
+        const isDone = task.completedBy.some(n => n.toLowerCase() === userName.toLowerCase());
+        const reminderLabel = task.reminderAt ? ` • ⏰ Hẹn: ${new Date(task.reminderAt).toLocaleString('vi-VN')}` : '';
         return `
-          <div class="bg-white rounded-2xl p-5 border ${isDoneByMe ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} shadow-xs transition">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-              <div class="flex items-start gap-3.5">
-                <button onclick="toggleTaskComplete('${task.id}')"
-                  class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition shrink-0 ${
-                    isDoneByMe
-                      ? 'bg-emerald-600 border-emerald-600 text-white'
-                      : 'border-slate-300 hover:border-indigo-500 bg-white'
-                  }" aria-label="Đánh dấu hoàn thành">
-                  ${isDoneByMe ? '✓' : ''}
-                </button>
+          <div class="bg-white rounded-2xl p-5 border shadow-xs">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <button onclick="toggleTaskComplete('${task.id}')" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center ${isDone ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300'}">${isDone ? '✓' : ''}</button>
                 <div>
-                  <div class="flex flex-wrap items-center gap-2 mb-1">
-                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                      isHigh ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'
-                    }">
-                      ${isHigh ? '🔥 Ưu tiên cao' : '● Định kỳ'}
-                    </span>
-                    <span class="text-xs font-semibold text-slate-500">Hạn: ${task.deadline}</span>
-                  </div>
-                  <h4 class="text-base font-bold ${isDoneByMe ? 'line-through text-slate-500' : 'text-slate-900'}">
-                    ${task.title}
-                  </h4>
-                  <p class="text-sm text-slate-600 mt-1 leading-relaxed">${task.detail}</p>
+                  <h4 class="text-base font-bold ${isDone ? 'line-through text-slate-400' : 'text-slate-900'}">${task.title}</h4>
+                  <p class="text-sm text-slate-600 mt-1">${task.detail}</p>
+                  <p class="text-xs text-indigo-700 font-medium mt-1">Hạn: ${task.deadline}${reminderLabel} • ${task.completedBy.length}/${totalMembers} đã xong</p>
                 </div>
               </div>
-
-              <div class="flex items-center gap-2 self-end sm:self-start shrink-0">
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
-                  ${task.completedBy.length}/${totalMembers} đã xong
-                </span>
-                ${
-                  isAdmin
-                    ? `<button onclick="deleteTask('${task.id}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50" title="Xóa nhắc việc">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                      </button>`
-                    : ''
-                }
-              </div>
+              ${isAdmin ? `<button onclick="deleteTask('${task.id}')" class="text-xs font-semibold text-rose-600">Xóa</button>` : ''}
             </div>
-
-            <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
-              ${notesHtml}
-              <div class="flex gap-2 pt-1">
-                <input type="text" id="taskNote_${task.id}" placeholder="Thêm ghi chú tiến độ / phản hồi cho việc này..."
-                  class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50 focus:bg-white" />
-                <button onclick="addTaskNote('${task.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-indigo-600 text-white text-xs font-semibold transition shrink-0">
-                  Ghi chú
-                </button>
-              </div>
+            <div class="mt-3 pt-3 border-t space-y-2">
+              ${(task.notes || []).map(n => `<div class="text-xs bg-slate-50 px-3 py-2 rounded-lg"><b>${n.author}:</b> ${n.text} <span class="text-slate-400">(${n.time})</span></div>`).join('')}
+              <div class="flex gap-2"><input type="text" id="taskNote_${task.id}" placeholder="Ghi chú tiến độ..." class="flex-1 px-3 py-2 rounded-xl border text-xs" /><button onclick="addTaskNote('${task.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Ghi chú</button></div>
             </div>
           </div>
         `;
-      }).join('') : `
-        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
-          <p class="text-sm font-semibold text-slate-700">Chưa có đầu việc nhắc nhở nào.</p>
-          <p class="text-xs text-slate-500">Các đầu việc và nhắc nhở mới sẽ hiển thị tại đây.</p>
-        </div>
-      `;
+      }).join('') : `<div class="bg-white rounded-2xl border p-10 text-center text-sm text-slate-500">Chưa có lịch nhắc hẹn hoặc đầu việc nào.</div>`;
 
-      container.innerHTML = adminTaskFormHtml + `<div class="space-y-4">${tasksHtml}</div>`;
+      container.innerHTML = adminTaskForm + `<div class="space-y-4">${tasksList}</div>`;
     }
 
     async function toggleTaskComplete(taskId) {
-      if (!currentUser || !currentUser.name) {
-        openMemberModal(true);
-        return;
-      }
+      if (!currentUser || !currentUser.name) return openMemberModal(true);
       const task = appState.tasks.find(t => t.id === taskId);
       if (!task) return;
-
       const idx = task.completedBy.findIndex(n => n.toLowerCase() === currentUser.name.toLowerCase());
-      if (idx >= 0) {
-        task.completedBy.splice(idx, 1);
-        showToast('Đã bỏ đánh dấu hoàn thành.', 'info');
-      } else {
-        task.completedBy.push(currentUser.name);
-        showToast('Đã đánh dấu hoàn thành công việc!');
-      }
+      if (idx >= 0) task.completedBy.splice(idx, 1);
+      else task.completedBy.push(currentUser.name);
       saveAppState();
       await pushToGoogleSheets('TOGGLE_TASK', { taskId, completedBy: task.completedBy });
       renderTasksTab(document.getElementById('mainContent'));
+      showToast('Đã cập nhật trạng thái công việc!');
     }
 
     async function addTaskNote(taskId) {
-      if (!currentUser || !currentUser.name) {
-        openMemberModal(true);
-        return;
-      }
-      const input = document.getElementById(`taskNote_${taskId}`);
-      const text = input?.value.trim();
+      if (!currentUser || !currentUser.name) return openMemberModal(true);
+      const text = document.getElementById(`taskNote_${taskId}`)?.value.trim();
       if (!text) return;
-
       const task = appState.tasks.find(t => t.id === taskId);
       if (!task) return;
-
       const now = new Date();
-      const timeStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const timeStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
       task.notes.push({ author: currentUser.name, text, time: timeStr });
       saveAppState();
-      await pushToGoogleSheets('ADD_COMMENT', {
-        sourceId: taskId,
-        sourceType: 'task',
-        author: currentUser.name,
-        text,
-        time: timeStr
-      });
+      await pushToGoogleSheets('ADD_COMMENT', { sourceId: taskId, sourceType: 'task', author: currentUser.name, text, time: timeStr });
       renderTasksTab(document.getElementById('mainContent'));
-      showToast('Đã lưu ghi chú công việc!');
+      showToast('Đã lưu ghi chú!');
     }
 
     async function addNewTask(e) {
       e.preventDefault();
-      const title = document.getElementById('taskTitle').value.trim();
-      const deadline = document.getElementById('taskDeadline').value.trim();
-      const detail = document.getElementById('taskDetail').value.trim();
-      const priority = document.getElementById('taskPriority').value;
-
+      const reminderAt = document.getElementById('taskReminderAt')?.value || '';
       const newTask = {
         id: 'task-' + Date.now(),
-        title,
-        detail,
-        deadline,
-        priority,
+        title: document.getElementById('taskTitle').value.trim(),
+        detail: document.getElementById('taskDetail').value.trim(),
+        deadline: document.getElementById('taskDeadline').value.trim(),
+        reminderAt,
+        priority: 'high',
         completedBy: [],
         notes: []
       };
-
       appState.tasks.unshift(newTask);
       saveAppState();
       await pushToGoogleSheets('CREATE_TASK', newTask);
       renderTasksTab(document.getElementById('mainContent'));
-      showToast('Đã thêm đầu việc nhắc nhở mới!');
+      checkDueAppointmentsAndNotifications();
+      showToast('Đã thêm lịch nhắc hẹn & đầu việc mới!');
     }
 
     async function deleteTask(taskId) {
@@ -2850,89 +2308,54 @@
       showToast('Đã xóa đầu việc.', 'info');
     }
 
-    // =========================================================================
-    // 8. CHỨC NĂNG 5: THÔNG BÁO NỘI BỘ
-    // =========================================================================
     function renderAnnouncementsTab(container) {
-      const adminAnnFormHtml = isAdmin ? `
-        <div class="mb-6 bg-white rounded-2xl p-5 border border-emerald-200 shadow-xs">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold">ADMIN</span>
-            <h3 class="text-base font-bold text-slate-900">Đăng thông báo nội bộ mới</h3>
-          </div>
+      const adminAnnForm = isAdmin ? `
+        <div class="mb-6 bg-white rounded-2xl p-5 border border-emerald-200">
+          <h3 class="text-base font-bold mb-3">Đăng thông báo & gửi tới điện thoại thành viên</h3>
           <form onsubmit="createAnnouncement(event)" class="space-y-3">
-            <input type="text" id="annTitle" required placeholder="Tiêu đề thông báo..."
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-            <textarea id="annContent" rows="3" required placeholder="Nội dung chi tiết thông báo gửi tới toàn thể thành viên..."
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                <input type="checkbox" id="annPinned" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
-                <span>Ghim thông báo quan trọng lên đầu</span>
-              </label>
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
-                Đăng thông báo
-              </button>
+            <input type="text" id="annTitle" required placeholder="Tiêu đề thông báo..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+            <textarea id="annContent" rows="3" required placeholder="Nội dung thông báo..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="annPinned" /><span>Ghim quan trọng</span></label>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">🔔 Đăng & Thông báo điện thoại</button>
             </div>
           </form>
         </div>
       ` : '';
 
       const sorted = [...appState.announcements].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-
-      const annHtml = sorted.length ? sorted.map(ann => `
-        <article class="bg-white rounded-2xl p-5 sm:p-6 border ${ann.pinned ? 'border-amber-300 ring-1 ring-amber-200 bg-amber-50/15' : 'border-slate-200'} shadow-xs">
-          <div class="flex items-start justify-between gap-3 mb-2">
-            <div class="flex flex-wrap items-center gap-2">
-              ${
-                ann.pinned
-                  ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">📌 Đã ghim quan trọng</span>`
-                  : `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Thông báo chung</span>`
-              }
-              <span class="text-xs text-slate-400">${ann.date} • ${ann.author}</span>
-            </div>
-            ${
-              isAdmin
-                ? `<button onclick="deleteAnnouncement('${ann.id}')" class="text-xs font-semibold text-rose-600 hover:underline shrink-0">Xóa</button>`
-                : ''
-            }
+      const annList = sorted.length ? sorted.map(ann => `
+        <article class="bg-white rounded-2xl p-5 border ${ann.pinned ? 'border-amber-300 bg-amber-50/15' : ''} shadow-xs">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-bold ${ann.pinned ? 'text-amber-800' : 'text-slate-500'}">${ann.pinned ? '📌 Ghim quan trọng' : 'Thông báo'} • ${ann.date}</span>
+            ${isAdmin ? `<button onclick="deleteAnnouncement('${ann.id}')" class="text-xs text-rose-600 font-semibold">Xóa</button>` : ''}
           </div>
-          <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-2">${ann.title}</h3>
-          <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${ann.content}</p>
+          <h3 class="text-base font-bold text-slate-900 mb-1.5">${ann.title}</h3>
+          <p class="text-sm text-slate-700 whitespace-pre-line">${ann.content}</p>
         </article>
-      `).join('') : `
-        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
-          <p class="text-sm font-semibold text-slate-700">Chưa có thông báo nội bộ nào.</p>
-          <p class="text-xs text-slate-500">Các thông báo mới từ Quản trị viên sẽ được đăng tải tại mục này.</p>
-        </div>
-      `;
+      `).join('') : `<div class="bg-white rounded-2xl border p-10 text-center text-sm text-slate-500">Chưa có thông báo nào.</div>`;
 
-      container.innerHTML = adminAnnFormHtml + `<div class="space-y-4">${annHtml}</div>`;
+      container.innerHTML = adminAnnForm + `<div class="space-y-4">${annList}</div>`;
     }
 
     async function createAnnouncement(e) {
       e.preventDefault();
+      const now = new Date();
       const title = document.getElementById('annTitle').value.trim();
       const content = document.getElementById('annContent').value.trim();
-      const pinned = document.getElementById('annPinned').checked;
-
-      const now = new Date();
-      const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
       const newAnn = {
         id: 'ann-' + Date.now(),
         title,
         content,
-        pinned,
-        date: dateStr,
+        pinned: document.getElementById('annPinned').checked,
+        date: `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`,
         author: 'Quản trị viên'
       };
-
       appState.announcements.unshift(newAnn);
       saveAppState();
       await pushToGoogleSheets('CREATE_ANNOUNCEMENT', newAnn);
       renderAnnouncementsTab(document.getElementById('mainContent'));
-      showToast('Đã đăng thông báo mới!');
+      sendDeviceNotification('📢 Thông báo Chi bộ BMBSBBCG', title);
     }
 
     async function deleteAnnouncement(annId) {
@@ -2943,36 +2366,32 @@
       showToast('Đã xóa thông báo.', 'info');
     }
 
-    // =========================================================================
-    // 9. KHỞI CHẠY LẦN ĐẦU & TỰ ĐỘNG ĐỒNG BỘ KHI MỞ MÁY / ĐỔI THÀNH VIÊN
-    // =========================================================================
+    // Kiểm tra lịch nhắc hẹn mỗi 60 giây khi app đang mở
+    setInterval(() => {
+      checkDueAppointmentsAndNotifications();
+    }, 60000);
+
+    // Mỗi tài khoản chỉ tự động cập nhật 1 lần cho phiên đăng nhập hiện tại
     window.addEventListener('DOMContentLoaded', async () => {
       updateUserUI();
       updateAdminUI();
       updateTotalMembersUI();
+      updatePhoneNotificationButtonUI();
       updateAllBadges();
       switchTab('docs');
-      await syncFromGoogleSheets(false, { forceDriveScan: true, folderId: driveFolderInputVal || DEFAULT_FOLDER_ID });
 
       if (!currentUser || !currentUser.name) {
         openMemberModal(true);
+        return;
       }
 
-      setInterval(() => {
-        if (document.visibilityState === 'visible') {
-          syncFromGoogleSheets(false);
-        }
-      }, AUTO_SYNC_INTERVAL_MS);
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        syncFromGoogleSheets(false);
+      if (!hasSyncedOnceThisSession()) {
+        await syncFromGoogleSheets(false, { forceDriveScan: false, folderId: driveFolderInputVal || DEFAULT_FOLDER_ID });
+      } else {
+        const cachedTime = appState.lastSyncedAt ? ` (lúc ${appState.lastSyncedAt})` : '';
+        setSyncStatus(`Đang dùng dữ liệu đã lưu trên máy • ${appState.documents.length} văn bản${cachedTime}`, 'ok');
+        checkDueAppointmentsAndNotifications();
       }
-    });
-
-    window.addEventListener('focus', () => {
-      syncFromGoogleSheets(false);
     });
   </script>
 </body>
